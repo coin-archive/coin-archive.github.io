@@ -874,7 +874,15 @@ h1, h2, h3, p, ul { margin: 0; }
   function computeList() {
     var list = PRODUCTS.filter(function (p) { return state.tab === 'all' || p.active; });
     if (state.brand !== '전체') list = list.filter(function (p) { return p.brand === state.brand; });
-    if (state.cat !== '전체') list = list.filter(function (p) { return p.cat === state.cat; });
+    if (state.cat !== '전체') {
+      list = list.filter(function (p) {
+        if (state.tab === 'all') {
+          if (p.cat === state.cat) return true;
+          return (p.h || []).some(function (h) { return h.cat === state.cat; });
+        }
+        return p.cat === state.cat;
+      });
+    }
     if (state.lowOnly) list = list.filter(function (p) { return p.low; });
     if (state.nq) list = list.filter(function (p) { return norm(p.name).indexOf(state.nq) >= 0; });
     var cmp = SORTS[state.sort[state.tab]].cmp;
