@@ -1058,6 +1058,11 @@ h1, h2, h3, p, ul { margin: 0; }
       var tab = t.getAttribute('data-tab');
       if (tab === state.tab) return;
       state.tab = tab;
+      if (debTimer) { clearTimeout(debTimer); debTimer = 0; }
+      qInput.value = '';
+      clearQ.hidden = true;
+      state.q = '';
+      state.nq = '';
       tabActive.setAttribute('aria-selected', tab === 'active' ? 'true' : 'false');
       tabAll.setAttribute('aria-selected', tab === 'all' ? 'true' : 'false');
       renderBrandChips();
