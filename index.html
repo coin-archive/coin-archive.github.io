@@ -44,7 +44,7 @@
   --shadow: 0 8px 28px rgb(0 0 0 / .14);
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --ground: #101114;
     --card: #1B1D22;
     --fill: rgb(255 255 255 / .07);
@@ -72,6 +72,55 @@
     --shadow: 0 8px 28px rgb(0 0 0 / .5);
   }
 }
+:root[data-theme="dark"] {
+  --ground: #101114;
+  --card: #1B1D22;
+  --fill: rgb(255 255 255 / .07);
+  --text: #F4F5F7;
+  --quiet: #B6BAC4;
+  --faint: #7E8490;
+  --key: #F4F5F7;
+  --on-key: #111214;
+  --soft: rgb(255 255 255 / .1);
+  --onkey-soft: rgb(0 0 0 / .1);
+  --good-bg: rgb(52 199 116 / .16);
+  --good-fg: #86E3AE;
+  --lejin-bg: rgb(232 76 68 / .20);
+  --lejin-fg: #FFA39C;
+  --bom-bg: rgb(236 72 153 / .20);
+  --bom-fg: #FFA8D0;
+  --ridi-bg: rgb(59 130 246 / .20);
+  --ridi-fg: #9CC3FF;
+  --mible-bg: rgb(139 92 246 / .22);
+  --mible-fg: #C9B5FF;
+  --dot-discount: #6BA0FF;
+  --dot-coinback: #F2B34C;
+  --dot-both: #B79CFF;
+  --scrim: rgb(0 0 0 / .58);
+  --shadow: 0 8px 28px rgb(0 0 0 / .5);
+}
+.hero-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.theme-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform .12s ease-out;
+}
+.theme-btn:active { transform: scale(.96); }
+.theme-btn:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+.theme-btn svg { width: 15px; height: 15px; flex: none; }
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -548,12 +597,22 @@ h1, h2, h3, p, ul { margin: 0; }
   <symbol id="glyph-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.2 16.2 21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="glyph-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="glyph-chevron-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="glyph-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="glyph-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
 </svg>
 <div class="app">
   <header class="hero">
-    <h1 class="title">할인 아카이브</h1>
-    <p class="sub">레진 · 봄툰 최저가 &amp; 할인 기록</p>
-    <p class="stamp" id="stamp"></p>
+    <div class="hero-row">
+      <div>
+        <h1 class="title">할인 아카이브</h1>
+        <p class="sub">레진 · 봄툰 최저가 &amp; 할인 기록</p>
+        <p class="stamp" id="stamp"></p>
+      </div>
+      <button type="button" class="theme-btn" id="themeBtn" aria-label="다크모드 전환" aria-pressed="false">
+        <svg aria-hidden="true"><use href="#glyph-moon"></use></svg>
+        <span id="themeLabel">다크</span>
+      </button>
+    </div>
   </header>
 
   <div class="stickybar" id="stickybar">
@@ -1111,9 +1170,42 @@ h1, h2, h3, p, ul { margin: 0; }
     if (scrollTop && window.scrollY > 0) window.scrollTo(0, 0);
   }
 
+  /* ---------- theme ---------- */
+
+  var THEME_KEY = 'discountArchiveTheme';
+  var themeBtn = $('themeBtn');
+  var themeLabel = $('themeLabel');
+
+  function currentTheme() {
+    var attr = document.documentElement.getAttribute('data-theme');
+    if (attr === 'dark' || attr === 'light') return attr;
+    return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  }
+
+  function applyTheme(mode, persist) {
+    if (mode === 'dark' || mode === 'light') {
+      document.documentElement.setAttribute('data-theme', mode);
+      if (persist) {
+        try { localStorage.setItem(THEME_KEY, mode); } catch (err) {}
+      }
+    }
+    var isDark = currentTheme() === 'dark';
+    themeBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+    themeBtn.setAttribute('aria-label', isDark ? '라이트모드로 전환' : '다크모드로 전환');
+    var useEl = themeBtn.querySelector('use');
+    if (useEl) useEl.setAttribute('href', isDark ? '#glyph-sun' : '#glyph-moon');
+    themeLabel.textContent = isDark ? '라이트' : '다크';
+  }
+
   /* ---------- init ---------- */
 
   function init() {
+    var savedTheme = null;
+    try { savedTheme = localStorage.getItem(THEME_KEY); } catch (err) {}
+    applyTheme(savedTheme, false);
+    themeBtn.addEventListener('click', function () {
+      applyTheme(currentTheme() === 'dark' ? 'light' : 'dark', true);
+    });
     $('stamp').textContent = (DATA.generatedAt ? DATA.generatedAt + ' 기준 · ' : '') + '총 ' + PRODUCTS.length + '작품';
     $('cntActive').textContent = PRODUCTS.filter(function (p) { return p.active; }).length;
     $('cntAll').textContent = PRODUCTS.length;
