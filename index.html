@@ -533,13 +533,8 @@ h1, h2, h3, p, ul { margin: 0; }
   .seg .lbl-d { display: inline; }
 }
 
-/* card layout modes: grid (default) / single / list */
+/* card layout modes: grid (default, 카드형) / list (리스트) */
 .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.grid[data-layout="single"] { grid-template-columns: minmax(0, 1fr); }
-.grid[data-layout="single"] .card { padding: 16px 16px 15px; border-radius: 22px; gap: 7px; }
-.grid[data-layout="single"] .card-name { font-size: 16.5px; }
-.grid[data-layout="single"] .card-price { font-size: 15px; }
-.grid[data-layout="single"] .card-range { font-size: 13px; }
 .grid[data-layout="list"] { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 
 .row {
@@ -572,7 +567,6 @@ h1, h2, h3, p, ul { margin: 0; }
 
 @media (min-width: 720px) {
   .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .grid[data-layout="single"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 900px) {
   .grid[data-layout="list"] { gap: 8px; }
@@ -634,8 +628,7 @@ h1, h2, h3, p, ul { margin: 0; }
     <div class="chiprow" id="catChips" role="group" aria-label="카테고리 필터"></div>
     <div class="toolbar">
       <div class="seg" id="layoutSeg" role="group" aria-label="카드 배치 선택">
-        <button type="button" class="segbtn" data-layout="grid" aria-pressed="true"><span class="lbl-m">2열</span><span class="lbl-d">그리드</span></button>
-        <button type="button" class="segbtn" data-layout="single" aria-pressed="false"><span class="lbl-m">1열</span><span class="lbl-d">큰 카드</span></button>
+        <button type="button" class="segbtn" data-layout="grid" aria-pressed="true">카드형</button>
         <button type="button" class="segbtn" data-layout="list" aria-pressed="false">리스트</button>
       </div>
       <label class="sortbox">
@@ -817,7 +810,7 @@ h1, h2, h3, p, ul { margin: 0; }
     lastBrand: null,
     layout: 'grid'
   };
-  var LAYOUTS = ['grid', 'single', 'list'];
+  var LAYOUTS = ['grid', 'list'];
   var LAYOUT_KEY = 'discountArchiveLayout';
 
   var SORTS = {
