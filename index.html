@@ -766,7 +766,7 @@ h1, h2, h3, p, ul { margin: 0; }
     recent: { label: '최근 할인순', cmp: function (a, b) { return (b.s - a.s) || nameCmp(a, b); } },
     name: { label: '작품명순', cmp: function (a, b) { return nameCmp(a, b); } }
   };
-  var SORT_KEYS = { active: ['end', 'recent', 'name'], all: ['recent', 'end', 'name'] };
+  var SORT_KEYS = { active: ['end', 'recent', 'name'], all: ['recent', 'name'] };
   function nameCmp(a, b) { return a.name.localeCompare(b.name, 'ko-KR'); }
 
   /* ---------- dom ---------- */
