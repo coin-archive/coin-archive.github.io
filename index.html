@@ -841,13 +841,40 @@ h1, h2, h3, p, ul { margin: 0; }
     return '<button type="button" class="chip" ' + attr + '="' + esc(value) + '" aria-pressed="' + (pressed ? 'true' : 'false') + '">' + inner + '</button>';
   }
 
+  function hasBrand(p, b) {
+    if (parts(p.brand).indexOf(b) >= 0) return true;
+    return (p.h || []).some(function (h) { return h.site === b; });
+  }
+
+  function allBrandList() {
+    var set = {};
+    BRANDS.forEach(function (b) { parts(b).forEach(function (n) { set[n] = true; }); });
+    PRODUCTS.forEach(function (p) {
+      parts(p.brand).forEach(function (n) { set[n] = true; });
+      (p.h || []).forEach(function (h) { if (h.site) set[h.site] = true; });
+    });
+    return Object.keys(set).sort(function (a, b) {
+      var ka = a in PLATFORM ? PLATFORM[a] : 99;
+      var kb = b in PLATFORM ? PLATFORM[b] : 99;
+      return ka !== kb ? ka - kb : a.localeCompare(b, 'ko');
+    });
+  }
+
   function renderBrandChips() {
     var pool = PRODUCTS.filter(function (p) { return state.tab === 'all' || p.active; });
+    var isAll = state.tab === 'all';
+    var list = isAll ? allBrandList() : BRANDS;
     var byBrand = {};
-    BRANDS.forEach(function (b) { byBrand[b] = 0; });
-    pool.forEach(function (p) { byBrand[p.brand] = (byBrand[p.brand] || 0) + 1; });
+    list.forEach(function (b) { byBrand[b] = 0; });
+    if (isAll) {
+      list.forEach(function (b) {
+        pool.forEach(function (p) { if (hasBrand(p, b)) byBrand[b] += 1; });
+      });
+    } else {
+      pool.forEach(function (p) { byBrand[p.brand] = (byBrand[p.brand] || 0) + 1; });
+    }
     var html = chipHtml('data-brand', '전체', '전체', null, pool.length, state.brand === '전체');
-    BRANDS.forEach(function (b) {
+    list.forEach(function (b) {
       html += chipHtml('data-brand', b, b, brandDot(b), byBrand[b] || 0, state.brand === b);
     });
     brandChips.innerHTML = html;
@@ -873,7 +900,11 @@ h1, h2, h3, p, ul { margin: 0; }
 
   function computeList() {
     var list = PRODUCTS.filter(function (p) { return state.tab === 'all' || p.active; });
-    if (state.brand !== '전체') list = list.filter(function (p) { return p.brand === state.brand; });
+    if (state.brand !== '전체') {
+      list = list.filter(function (p) {
+        return state.tab === 'all' ? hasBrand(p, state.brand) : p.brand === state.brand;
+      });
+    }
     if (state.cat !== '전체') {
       list = list.filter(function (p) {
         if (state.tab === 'all') {
@@ -1064,6 +1095,9 @@ h1, h2, h3, p, ul { margin: 0; }
       clearQ.hidden = true;
       state.q = '';
       state.nq = '';
+      if (tab === 'all' && state.brand !== '전체' && allBrandList().indexOf(state.brand) < 0) {
+        state.brand = '전체';
+      }
       tabActive.setAttribute('aria-selected', tab === 'active' ? 'true' : 'false');
       tabAll.setAttribute('aria-selected', tab === 'all' ? 'true' : 'false');
       renderBrandChips();
