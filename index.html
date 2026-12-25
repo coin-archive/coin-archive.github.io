@@ -1239,7 +1239,24 @@ h1, h2, h3, p, ul { margin: 0; }
 
   /* ---------- init ---------- */
 
+  function recomputeLiveState() {
+    var now = Date.now();
+    PRODUCTS.forEach(function (p) {
+      var hs = p.h || [];
+      if (!hs.length) return;
+      var anyActive = false;
+      hs.forEach(function (h) {
+        if (h.s != null) {
+          h.a = h.s <= now && (h.e == null || h.e >= now);
+        }
+        if (h.a) anyActive = true;
+      });
+      p.active = anyActive;
+    });
+  }
+
   function init() {
+    recomputeLiveState();
     var savedTheme = null;
     try { savedTheme = localStorage.getItem(THEME_KEY); } catch (err) {}
     applyTheme(savedTheme, false);
