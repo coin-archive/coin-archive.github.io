@@ -40,6 +40,8 @@
   --dot-discount: #2563EB;
   --dot-coinback: #B45309;
   --dot-both: #6D28D9;
+  --fav: #D92B45;
+  --fav-bg: rgb(217 43 69 / .10);
   --scrim: rgb(0 0 0 / .40);
   --shadow: 0 8px 28px rgb(0 0 0 / .14);
 }
@@ -68,6 +70,8 @@
     --dot-discount: #6BA0FF;
     --dot-coinback: #F2B34C;
     --dot-both: #B79CFF;
+    --fav: #FF8A96;
+    --fav-bg: rgb(255 138 150 / .16);
     --scrim: rgb(0 0 0 / .58);
     --shadow: 0 8px 28px rgb(0 0 0 / .5);
   }
@@ -96,6 +100,8 @@
   --dot-discount: #6BA0FF;
   --dot-coinback: #F2B34C;
   --dot-both: #B79CFF;
+  --fav: #FF8A96;
+  --fav-bg: rgb(255 138 150 / .16);
   --scrim: rgb(0 0 0 / .58);
   --shadow: 0 8px 28px rgb(0 0 0 / .5);
 }
@@ -310,7 +316,25 @@ h1, h2, h3, p, ul { margin: 0; }
 .card:active { transform: scale(.97); }
 .card:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
 .card-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.card-badges .tag.low { margin-left: auto; }
+.card-badges .tag.low { margin-left: 0; }
+
+/* favorites (찜하기) */
+.fav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 999px;
+  color: var(--quiet);
+  transition: transform .12s ease-out, color .12s ease-out, background-color .12s ease-out;
+}
+.fav-btn .glyph { width: 19px; height: 19px; }
+.fav-btn:active { transform: scale(.9); }
+.fav-btn:focus-visible { outline: 2px solid var(--key); outline-offset: 1px; }
+.fav-btn[aria-pressed="true"] { color: var(--fav); background: var(--fav-bg); }
+.card-badges .fav-btn { margin: -7px -8px -7px auto; }
 .card-name { font-size: 14.5px; font-weight: 700; line-height: 1.34; letter-spacing: -.01em; text-wrap: balance; overflow-wrap: anywhere; }
 .card-price { margin-top: auto; font-size: 13.5px; line-height: 1.4; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 4px; }
 .card-price .pnow { display: inline-block; }
@@ -442,6 +466,11 @@ h1, h2, h3, p, ul { margin: 0; }
 }
 .iconbtn:active { transform: scale(.94); }
 .iconbtn:focus-visible { outline: 2px solid var(--key); }
+.sheet-head-actions { display: flex; align-items: center; flex: none; gap: 2px; }
+.sheet-head-actions .iconbtn { margin: -4px 0 0 0; }
+.sheet-head-actions #sheetClose { margin-right: -10px; }
+.iconbtn.fav-btn { width: 44px; height: 44px; }
+.iconbtn.fav-btn .glyph { width: 22px; height: 22px; }
 .sheet-title { font-size: 21px; font-weight: 800; letter-spacing: -.02em; line-height: 1.3; text-wrap: balance; overflow-wrap: anywhere; }
 .sheet-price { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; font-size: 24px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
 .sheet-price .pwas { font-size: 15px; font-weight: 600; color: var(--quiet); letter-spacing: 0; }
@@ -563,7 +592,8 @@ h1, h2, h3, p, ul { margin: 0; }
 .row-cat { grid-area: cat; display: flex; }
 .row-price { grid-area: price; font-size: 13.5px; line-height: 1.4; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 4px; min-width: 0; }
 .row-range { grid-area: range; font-size: 12px; color: var(--quiet); line-height: 1.35; }
-.row-low { grid-area: low; display: flex; justify-content: flex-end; }
+.row-low { grid-area: low; display: flex; align-items: center; justify-content: flex-end; gap: 2px; }
+.row-low .fav-btn { margin: -7px -9px -7px 0; }
 
 @media (min-width: 720px) {
   .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -593,6 +623,8 @@ h1, h2, h3, p, ul { margin: 0; }
   <symbol id="glyph-chevron-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="glyph-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="glyph-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="glyph-heart" viewBox="0 0 24 24"><path d="M12 20.6C6.8 16.9 3.4 13.7 3.4 9.6 3.4 6.9 5.5 4.9 8 4.9c1.6 0 3.1.8 4 2.1.9-1.3 2.4-2.1 4-2.1 2.5 0 4.6 2 4.6 4.7 0 4.1-3.4 7.3-8.6 11Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+  <symbol id="glyph-heart-fill" viewBox="0 0 24 24"><path d="M12 20.6C6.8 16.9 3.4 13.7 3.4 9.6 3.4 6.9 5.5 4.9 8 4.9c1.6 0 3.1.8 4 2.1.9-1.3 2.4-2.1 4-2.1 2.5 0 4.6 2 4.6 4.7 0 4.1-3.4 7.3-8.6 11Z" fill="currentColor" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
 </svg>
 <div class="app">
   <header class="hero">
@@ -637,6 +669,7 @@ h1, h2, h3, p, ul { margin: 0; }
         <svg class="glyph chev" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
       </label>
       <button type="button" id="lowOnly" class="chip" aria-pressed="false">최저가만</button>
+      <button type="button" id="favOnly" class="chip" aria-pressed="false" aria-label="찜한 작품만 보기"><span>찜한 작품만</span></button>
       <span class="counttext" id="countText" aria-live="polite"></span>
     </div>
   </div>
@@ -654,7 +687,10 @@ h1, h2, h3, p, ul { margin: 0; }
   <div class="sheet-scroll">
     <div class="sheet-head">
       <div class="sheet-badges" id="sheetBadges"></div>
-      <button type="button" class="iconbtn" id="sheetClose" aria-label="닫기"><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
+      <div class="sheet-head-actions">
+        <button type="button" class="iconbtn fav-btn" id="sheetFav" aria-label="찜하기" aria-pressed="false"><svg class="glyph" aria-hidden="true"><use href="#glyph-heart"></use></svg></button>
+        <button type="button" class="iconbtn" id="sheetClose" aria-label="닫기"><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
+      </div>
     </div>
     <h2 class="sheet-title" id="sheetTitle"></h2>
     <p class="sheet-price" id="sheetPrice"></p>
@@ -802,6 +838,7 @@ h1, h2, h3, p, ul { margin: 0; }
     brand: '전체',
     cat: '전체',
     lowOnly: false,
+    favOnly: false,
     sort: { active: 'end', all: 'recent' },
     flat: [],
     groups: null,
@@ -812,6 +849,78 @@ h1, h2, h3, p, ul { margin: 0; }
   };
   var LAYOUTS = ['grid', 'list'];
   var LAYOUT_KEY = 'discountArchiveLayout';
+  var FAV_KEY = 'archive_favs_v1';
+
+  /* ---------- favorites (this device only, localStorage) ---------- */
+
+  var favSet = new Set();
+  var sheetId = null;
+
+  function loadFavs() {
+    var raw = null;
+    try { raw = localStorage.getItem(FAV_KEY); } catch (err) {}
+    if (!raw) return;
+    try {
+      var arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return;
+      arr.forEach(function (id) {
+        var n = Number(id);
+        if (isFinite(n) && byId.has(n)) favSet.add(n);
+      });
+    } catch (err) {}
+  }
+
+  function saveFavs() {
+    try { localStorage.setItem(FAV_KEY, JSON.stringify(Array.from(favSet))); } catch (err) {}
+  }
+
+  function favButtonHtml(p) {
+    var on = favSet.has(p.id);
+    return '<button type="button" class="fav-btn" data-fav="' + p.id + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + (on ? '찜 해제' : '찜하기') + '">' +
+      '<svg class="glyph" aria-hidden="true"><use href="' + (on ? '#glyph-heart-fill' : '#glyph-heart') + '"></use></svg></button>';
+  }
+
+  function setFavButton(btn, on) {
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.setAttribute('aria-label', on ? '찜 해제' : '찜하기');
+    var use = btn.querySelector('use');
+    if (use) use.setAttribute('href', on ? '#glyph-heart-fill' : '#glyph-heart');
+  }
+
+  function poolFavCount() {
+    var n = 0;
+    for (var i = 0; i < PRODUCTS.length; i++) {
+      var p = PRODUCTS[i];
+      if (favSet.has(p.id) && (state.tab === 'all' || p.active)) n++;
+    }
+    return n;
+  }
+
+  function updateFavChip() {
+    var n = poolFavCount();
+    favOnlyBtn.innerHTML = '<span>찜한 작품만</span>' + (n > 0 ? '<span class="cnt">' + n + '</span>' : '');
+    favOnlyBtn.setAttribute('aria-pressed', state.favOnly ? 'true' : 'false');
+  }
+
+  function syncFavButtons(id) {
+    var on = favSet.has(id);
+    var btns = document.querySelectorAll('[data-fav="' + id + '"]');
+    for (var i = 0; i < btns.length; i++) setFavButton(btns[i], on);
+    if (sheetId != null && id === sheetId) setFavButton(sheetFav, on);
+  }
+
+  function toggleFav(id) {
+    if (!byId.has(id)) return;
+    if (favSet.has(id)) favSet.delete(id); else favSet.add(id);
+    saveFavs();
+    syncFavButtons(id);
+    updateFavChip();
+    if (state.favOnly) {
+      var keep = Math.max(state.shown, PAGE);
+      computeList();
+      renderList(keep);
+    }
+  }
 
   var SORTS = {
     end: { label: '마감 임박순', cmp: function (a, b) { return (a.e - b.e) || nameCmp(a, b); } },
@@ -826,10 +935,10 @@ h1, h2, h3, p, ul { margin: 0; }
   var $ = function (id) { return document.getElementById(id); };
   var listEl = $('list'), moreWrap = $('moreWrap'), moreBtn = $('moreBtn'), endNote = $('endNote');
   var countText = $('countText'), brandChips = $('brandChips'), catChips = $('catChips');
-  var sortSel = $('sort'), lowOnlyBtn = $('lowOnly'), qInput = $('q'), clearQ = $('clearQ');
+  var sortSel = $('sort'), lowOnlyBtn = $('lowOnly'), favOnlyBtn = $('favOnly'), qInput = $('q'), clearQ = $('clearQ');
   var tabsEl = $('tabs'), tabActive = $('tabActive'), tabAll = $('tabAll');
   var layoutSeg = $('layoutSeg');
-  var sheetEl = $('sheet'), scrimEl = $('scrim'), sheetClose = $('sheetClose');
+  var sheetEl = $('sheet'), scrimEl = $('scrim'), sheetClose = $('sheetClose'), sheetFav = $('sheetFav');
   var sheetTitle = $('sheetTitle');
 
   /* ---------- filter chips ---------- */
@@ -915,6 +1024,7 @@ h1, h2, h3, p, ul { margin: 0; }
       });
     }
     if (state.lowOnly) list = list.filter(function (p) { return p.low; });
+    if (state.favOnly) list = list.filter(function (p) { return favSet.has(p.id); });
     if (state.nq) list = list.filter(function (p) { return norm(p.name).indexOf(state.nq) >= 0; });
     var cmp = SORTS[state.sort[state.tab]].cmp;
 
@@ -940,7 +1050,7 @@ h1, h2, h3, p, ul { margin: 0; }
 
   function cardHtml(p) {
     return '<article class="card" role="button" tabindex="0" data-id="' + p.id + '" aria-label="' + esc(p.name) + ' 상세 보기">' +
-      '<div class="card-badges">' + brandBadge(p.brand) + (p.low ? '<span class="tag low">‼️최저가</span>' : '') + '</div>' +
+      '<div class="card-badges">' + brandBadge(p.brand) + (p.low ? '<span class="tag low">‼️최저가</span>' : '') + favButtonHtml(p) + '</div>' +
       '<h3 class="card-name">' + esc(p.name) + '</h3>' +
       '<div>' + catChip(p.cat) + '</div>' +
       '<p class="card-price">' + priceCardHtml(p.orig, p.disc, p.unit) + '</p>' +
@@ -955,7 +1065,7 @@ h1, h2, h3, p, ul { margin: 0; }
       '<div class="row-cat">' + catChip(p.cat) + '</div>' +
       '<p class="row-price">' + priceCardHtml(p.orig, p.disc, p.unit) + '</p>' +
       '<p class="row-range">' + esc(p.range) + '</p>' +
-      '<div class="row-low">' + (p.low ? '<span class="tag low">‼️최저가</span>' : '') + '</div>' +
+      '<div class="row-low">' + (p.low ? '<span class="tag low">‼️최저가</span>' : '') + favButtonHtml(p) + '</div>' +
       '</article>';
   }
 
@@ -976,7 +1086,11 @@ h1, h2, h3, p, ul { margin: 0; }
     state.shown = 0;
     state.lastBrand = null;
     if (!state.flat.length) {
-      listEl.innerHTML = '<div class="empty"><strong>해당하는 작품이 없어요</strong><span>검색어나 필터를 바꿔 보세요</span></div>';
+      if (state.favOnly && favSet.size === 0) {
+        listEl.innerHTML = '<div class="empty"><strong>아직 찜한 작품이 없어요</strong><span>하트를 눌러 관심 작품을 모아 보세요</span></div>';
+      } else {
+        listEl.innerHTML = '<div class="empty"><strong>해당하는 작품이 없어요</strong><span>검색어나 필터를 바꿔 보세요</span></div>';
+      }
       moreWrap.hidden = true;
       updateCount();
       return;
@@ -1024,11 +1138,12 @@ h1, h2, h3, p, ul { margin: 0; }
 
   function updateCount() {
     var n = state.flat.length;
-    var filtered = !!(state.nq || state.brand !== '전체' || state.cat !== '전체' || state.lowOnly);
+    var filtered = !!(state.nq || state.brand !== '전체' || state.cat !== '전체' || state.lowOnly || state.favOnly);
     countText.textContent = (filtered ? '결과 ' : '') + n + '작품';
   }
 
   function refresh(scrollTop) {
+    updateFavChip();
     computeList();
     renderList();
     if (scrollTop && window.scrollY > 0) window.scrollTo(0, 0);
@@ -1042,6 +1157,9 @@ h1, h2, h3, p, ul { margin: 0; }
     var p = byId.get(id);
     if (!p || sheetOpen) return;
     lastFocus = document.activeElement;
+    sheetId = id;
+    sheetFav.setAttribute('data-fav', p.id);
+    setFavButton(sheetFav, favSet.has(p.id));
     $('sheetBadges').innerHTML = brandBadge(p.brand) + catChip(p.cat) + (p.low ? '<span class="tag low">‼️최저가</span>' : '');
     sheetTitle.textContent = p.name;
     $('sheetPrice').innerHTML = priceSheetHtml(p.orig, p.disc, p.unit);
@@ -1155,6 +1273,17 @@ h1, h2, h3, p, ul { margin: 0; }
       refresh(true);
     });
 
+    favOnlyBtn.addEventListener('click', function () {
+      state.favOnly = !state.favOnly;
+      favOnlyBtn.setAttribute('aria-pressed', state.favOnly ? 'true' : 'false');
+      refresh(true);
+    });
+
+    sheetFav.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (sheetId != null) toggleFav(sheetId);
+    });
+
     var debTimer = 0;
     qInput.addEventListener('input', function () {
       clearQ.hidden = qInput.value.length === 0;
@@ -1183,11 +1312,18 @@ h1, h2, h3, p, ul { margin: 0; }
     });
 
     listEl.addEventListener('click', function (e) {
+      var favBtn = e.target.closest('[data-fav]');
+      if (favBtn) {
+        e.stopPropagation();
+        toggleFav(Number(favBtn.getAttribute('data-fav')));
+        return;
+      }
       var card = e.target.closest('.card, .row');
       if (card) openSheet(Number(card.getAttribute('data-id')));
     });
     listEl.addEventListener('keydown', function (e) {
       if (e.key !== 'Enter' && e.key !== ' ') return;
+      if (e.target.closest('[data-fav]')) return;
       var card = e.target.closest('.card, .row');
       if (!card) return;
       e.preventDefault();
@@ -1284,8 +1420,10 @@ h1, h2, h3, p, ul { margin: 0; }
     });
     $('stamp').textContent = (DATA.generatedAt ? DATA.generatedAt + ' 기준 · ' : '') + '총 ' + PRODUCTS.length + '작품';
     $('cntActive').textContent = PRODUCTS.filter(function (p) { return p.active; }).length;
+    loadFavs();
     renderBrandChips();
     renderCatChips();
+    updateFavChip();
     syncSortOptions();
     bind();
     var savedLayout = null;
