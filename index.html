@@ -959,10 +959,10 @@ h1, h2, h3, p, ul { margin: 0; }
       '</article>';
   }
 
-  function historyHtml(h) {
+  function historyHtml(h, showLow) {
     var head = '<div class="hhead">' + brandBadge(h.site) + catChip(h.cat, true) +
       (h.a ? '<span class="state on"><i class="dot"></i>진행 중</span>' : '') + '</div>';
-    var low = h.low ? '<div class="hlow"><span class="tag low">‼️최저가</span></div>' : '';
+    var low = showLow ? '<div class="hlow"><span class="tag low">‼️최저가</span></div>' : '';
     var memo = h.memo ? '<p class="hmemo">' + esc(h.memo) + '</p>' : '';
     var url = safeUrl(h.url);
     var link = url ? '<a class="hlink" href="' + url + '" target="_blank" rel="noopener">작품 페이지</a>' : '';
@@ -1054,7 +1054,26 @@ h1, h2, h3, p, ul { margin: 0; }
     var url = safeUrl(p.url);
     $('sheetAction').innerHTML = url ? '<a class="primary-btn" href="' + url + '" target="_blank" rel="noopener">작품 페이지 이동</a>' : '';
     $('histCount').textContent = p.h.length;
-    $('histList').innerHTML = p.h.map(historyHtml).join('');
+    var latestLowBySite = {};
+    for (var hi = 0; hi < p.h.length; hi++) {
+      var item = p.h[hi];
+      if (!item.low) continue;
+      var siteKey = item.site || '';
+      var prevIdx = latestLowBySite[siteKey];
+      if (prevIdx == null) {
+        latestLowBySite[siteKey] = hi;
+      } else {
+        var prev = p.h[prevIdx];
+        var sA = item.s || 0, sB = prev.s || 0;
+        var eA = item.e || 0, eB = prev.e || 0;
+        if (sA > sB || (sA === sB && eA > eB)) {
+          latestLowBySite[siteKey] = hi;
+        }
+      }
+    }
+    var lowIdxSet = {};
+    Object.keys(latestLowBySite).forEach(function (k) { lowIdxSet[latestLowBySite[k]] = true; });
+    $('histList').innerHTML = p.h.map(function (h, idx) { return historyHtml(h, !!lowIdxSet[idx]); }).join('');
     clearTimeout(closeTimer);
     sheetEl.hidden = false;
     scrimEl.hidden = false;
