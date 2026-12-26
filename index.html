@@ -613,7 +613,7 @@ h1, h2, h3, p, ul { margin: 0; }
     <div class="sticky-in">
       <div class="tabs" role="tablist" aria-label="보기 전환" id="tabs">
         <button type="button" class="tab" role="tab" id="tabActive" aria-selected="true" aria-controls="list" data-tab="active">진행 중 <span class="tabn" id="cntActive"></span></button>
-        <button type="button" class="tab" role="tab" id="tabAll" aria-selected="false" aria-controls="list" data-tab="all">전체 검색 <span class="tabn" id="cntAll"></span></button>
+        <button type="button" class="tab" role="tab" id="tabAll" aria-selected="false" aria-controls="list" data-tab="all">전체 검색</button>
       </div>
       <div class="searchbox" role="search">
         <svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg>
@@ -1265,7 +1265,6 @@ h1, h2, h3, p, ul { margin: 0; }
     });
     $('stamp').textContent = (DATA.generatedAt ? DATA.generatedAt + ' 기준 · ' : '') + '총 ' + PRODUCTS.length + '작품';
     $('cntActive').textContent = PRODUCTS.filter(function (p) { return p.active; }).length;
-    $('cntAll').textContent = PRODUCTS.length;
     renderBrandChips();
     renderCatChips();
     syncSortOptions();
