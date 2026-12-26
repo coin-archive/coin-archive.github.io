@@ -274,6 +274,7 @@ h1, h2, h3, p, ul { margin: 0; }
 .dot { width: 6px; height: 6px; border-radius: 50%; flex: none; display: inline-block; }
 
 .toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; min-width: 0; }
+.togglebar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
 .sortbox { position: relative; display: inline-flex; align-items: center; flex: none; }
 .sortbox select {
   -webkit-appearance: none;
@@ -668,6 +669,8 @@ h1, h2, h3, p, ul { margin: 0; }
         <select id="sort"></select>
         <svg class="glyph chev" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
       </label>
+    </div>
+    <div class="togglebar">
       <button type="button" id="lowOnly" class="chip" aria-pressed="false">최저가만</button>
       <button type="button" id="favOnly" class="chip" aria-pressed="false" aria-label="찜한 작품만 보기"><span>찜한 작품만</span></button>
       <span class="counttext" id="countText" aria-live="polite"></span>
