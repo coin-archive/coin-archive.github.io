@@ -850,6 +850,22 @@ h1, h2, h3, p, ul { margin: 0; }
   function toneOf(name) {
     return BRAND_TONES[name] || { bg: 'var(--fill)', fg: 'var(--text)' };
   }
+  /* 상세 시트 맨 위 배지용 브랜드: 진행 중이면 진행 중 이력의 플랫폼(레진 → 봄툰 → 리디 → 미블,
+     2개 이상이면 '레진 · 봄툰'), 종료됐으면 가장 최근 할인 이력(h[0])의 플랫폼. 이력이 없으면 p.brand. */
+  function sheetBrand(p) {
+    var hs = p.h || [];
+    if (!hs.length) return p.brand;
+    var names = [], seen = {};
+    hs.forEach(function (h) {
+      if (h.a && h.site && !seen[h.site]) { seen[h.site] = 1; names.push(h.site); }
+    });
+    if (names.length) {
+      names.sort(function (a, b) { return cmpKey(brandKey(a), brandKey(b)); });
+      return names.join(' · ');
+    }
+    if (!p.active && hs[0] && hs[0].site) return hs[0].site;
+    return p.brand;
+  }
   function brandBadge(brand) {
     var ps = parts(brand);
     if (ps.length <= 1) {
@@ -1267,7 +1283,7 @@ h1, h2, h3, p, ul { margin: 0; }
     sheetId = id;
     sheetFav.setAttribute('data-fav', p.id);
     setFavButton(sheetFav, favSet.has(p.id));
-    $('sheetBadges').innerHTML = brandBadge(p.brand) + catChip(p.cat) + (p.low ? '<span class="tag low">‼️최저가</span>' : '');
+    $('sheetBadges').innerHTML = brandBadge(sheetBrand(p)) + catChip(p.cat) + (p.low ? '<span class="tag low">‼️최저가</span>' : '');
     sheetTitle.textContent = p.name;
     $('sheetPrice').innerHTML = priceSheetHtml(p.orig, p.disc, p.unit);
     $('sheetRange').textContent = p.range;
