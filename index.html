@@ -647,6 +647,15 @@ h1, h2, h3, p, ul { margin: 0; }
   .row-range { white-space: nowrap; justify-self: end; }
   .row-low { justify-self: end; }
 }
+
+/* narrow cards: keep 레진 · 봄툰 + ‼️최저가 + ♡ on one line (mobile 2-col / tablet 4-col) */
+@media (min-width: 352px) and (max-width: 479.98px), (min-width: 720px) and (max-width: 939.98px) {
+  .card-badges { flex-wrap: nowrap; gap: 2px; margin-right: -8px; }
+  .card-badges .badge,
+  .card-badges .tag.low { height: 20px; padding: 0 3px; font-size: 10px; }
+  .card-badges .badge .sep { padding: 0 1px; }
+  .card-badges .fav-btn { width: 32px; height: 32px; margin: -6px 0 -6px auto; }
+}
 </style>
 </head>
 <body>
