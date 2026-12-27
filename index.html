@@ -419,9 +419,11 @@ h1, h2, h3, p, ul { margin: 0; }
   line-height: 1.3;
 }
 .catplain { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--quiet); white-space: nowrap; }
-.state.on { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700; color: var(--good-fg); white-space: nowrap; }
+.state { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.state.on { color: var(--good-fg); }
 .state.on .dot { background: var(--good-fg); }
-.hcard .state.on { margin-left: auto; }
+.state.off { color: var(--quiet); }
+.hcard .state { margin-left: auto; }
 
 .pwas { color: var(--quiet); font-weight: 500; }
 .arr { color: var(--quiet); margin: 0 2px; font-weight: 500; }
@@ -534,6 +536,9 @@ h1, h2, h3, p, ul { margin: 0; }
 .histn { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; background: var(--fill); font-size: 12px; font-weight: 700; color: var(--quiet); }
 .hist { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-direction: column; gap: 8px; }
 .hcard { background: var(--fill); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+.hcard.ended { opacity: 0.68; }
+/* 카드가 opacity .68로 흐려지므로 라벨은 --text로 받쳐 흐려진 뒤에도 회색(--quiet 상당)으로 또렷하게 보이게 한다 */
+.hcard.ended .state.off { color: var(--text); }
 .hhead { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .hlow { padding-top: 1px; }
 .hprice { font-size: 14.5px; font-weight: 700; margin-top: 2px; }
@@ -1194,12 +1199,12 @@ h1, h2, h3, p, ul { margin: 0; }
 
   function historyHtml(h, showLow) {
     var head = '<div class="hhead">' + brandBadge(h.site) + catChip(h.cat, true) +
-      (h.a ? '<span class="state on"><i class="dot"></i>진행 중</span>' : '') + '</div>';
+      (h.a ? '<span class="state on"><i class="dot"></i>진행 중</span>' : '<span class="state off">종료</span>') + '</div>';
     var low = showLow ? '<div class="hlow"><span class="tag low">‼️최저가</span></div>' : '';
     var memo = h.memo ? '<p class="hmemo">' + esc(h.memo) + '</p>' : '';
     var url = safeUrl(h.url);
     var link = url ? '<a class="hlink" href="' + url + '" target="_blank" rel="noopener">작품 페이지</a>' : '';
-    return '<li class="hcard">' + head + low +
+    return '<li class="hcard' + (h.a ? '' : ' ended') + '">' + head + low +
       '<p class="hprice">' + priceCardHtml(h.orig, h.disc == null ? [] : [h.disc], h.unit) + '</p>' +
       '<p class="hrange">' + esc(h.range) + '</p>' + memo + link + '</li>';
   }
