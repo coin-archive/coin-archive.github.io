@@ -682,7 +682,7 @@ h1, h2, h3, p, ul { margin: 0; }
       </div>
       <div class="searchbox" role="search">
         <svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg>
-        <input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="작품명 검색" aria-label="작품명 검색">
+        <input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="작품명 또는 초성 검색" aria-label="작품명 또는 초성 검색">
         <button type="button" id="clearQ" class="clearbtn" aria-label="검색어 지우기" hidden><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
       </div>
     </div>
@@ -808,6 +808,27 @@ h1, h2, h3, p, ul { margin: 0; }
   }
   function norm(s) {
     return String(s || '').normalize('NFC').toLowerCase().replace(/\s+/g, '');
+  }
+
+  /* 한글 초성 검색: 음절(0xAC00~0xD7A3)을 19자 초성으로 바꾼다. 그 외 글자는 그대로 둔다. */
+  var CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+  function toChoseong(s) {
+    var out = '';
+    s = String(s || '');
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      out += (c >= 0xAC00 && c <= 0xD7A3) ? CHO.charAt(Math.floor((c - 0xAC00) / 588)) : s.charAt(i);
+    }
+    return out;
+  }
+  function hasChoseong(s) { return /[\u3131-\u314E]/.test(s); }
+  var CHOSEONG_OF = new Map();
+  function nameMatches(p, nq, nqChoseong) {
+    if (norm(p.name).indexOf(nq) >= 0) return true;
+    if (!nqChoseong) return false;
+    var key = CHOSEONG_OF.get(p.id);
+    if (key == null) { key = toChoseong(norm(p.name)); CHOSEONG_OF.set(p.id, key); }
+    return key.indexOf(nqChoseong) >= 0;
   }
   function fmtNum(v, unit) {
     if (v == null) return null;
@@ -1096,7 +1117,10 @@ h1, h2, h3, p, ul { margin: 0; }
     }
     if (state.lowOnly) list = list.filter(function (p) { return p.low; });
     if (state.favOnly) list = list.filter(function (p) { return favSet.has(p.id); });
-    if (state.nq) list = list.filter(function (p) { return norm(p.name).indexOf(state.nq) >= 0; });
+    if (state.nq) {
+      var nqCs = hasChoseong(state.nq) ? toChoseong(state.nq) : '';
+      list = list.filter(function (p) { return nameMatches(p, state.nq, nqCs); });
+    }
     var cmp = SORTS[state.sort[state.tab]].cmp;
 
     if (state.tab === 'active') {
