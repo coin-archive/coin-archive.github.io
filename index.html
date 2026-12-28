@@ -1141,9 +1141,65 @@ h1, h2, h3, p, ul { margin: 0; }
     sortSel.value = state.sort[state.tab];
   }
 
+  /* ---------- 진행 중 탭 기준: 지금 진행 중인 이력만으로 최저가·가격·기간 판단 ---------- */
+
+  function histActive(h, now) {
+    return h.s != null ? (h.s <= now && (h.e == null || h.e >= now)) : !!h.a;
+  }
+  function activeHistsOf(p, now) {
+    return (p.h || []).filter(function (h) { return histActive(h, now); });
+  }
+  /* 최저가 이력 판정: 노션 수식(할인 기록 2건 이상이고 할인가 <= 역대 최저가)과 같은 조건.
+     h.low 플래그를 먼저 쓰고, 없을 때만 같은 조건을 직접 계산한다. */
+  function isLowHist(p, h) {
+    if (h.low) return true;
+    var hc = p.hc != null ? p.hc : (p.h || []).length;
+    return hc >= 2 && p.min != null && h.disc != null && h.disc <= p.min;
+  }
+  /* 진행 중 탭에서 ‼️최저가를 띄울지: 지금 진행 중인 이력 중 하나가 최저가일 때만 */
+  function activeLow(p, now) {
+    var ah = activeHistsOf(p, now);
+    for (var i = 0; i < ah.length; i++) if (isLowHist(p, ah[i])) return true;
+    return false;
+  }
+  /* 진행 중 탭 카드·그 카드에서 연 상세 시트 상단에 쓸 가격·기간: 지금 진행 중인 이력에서만 뽑아
+     레진 정가와 봄툰 할인가가 섞이지 않게 한다. 종료된 과거 이력은 쓰지 않는다. */
+  function activeView(p, now) {
+    var ah = activeHistsOf(p, now);
+    if (!ah.length) return { orig: p.orig, disc: p.disc, range: p.range, low: false };
+    if (ah.length === 1) {
+      var h = ah[0];
+      return { orig: h.orig, disc: h.disc == null ? [] : [h.disc], range: h.range, low: isLowHist(p, h) };
+    }
+    /* 두 사이트 동시 진행: 정가는 진행 중 이력들의 정가(다르면 가장 싼 이력 기준),
+       할인가는 진행 중 할인가 목록(p.disc), 기간은 가장 늦은 시작 ~ 가장 빠른 종료 */
+    var orig = ah[0].orig;
+    if (!ah.every(function (x) { return x.orig === orig; })) {
+      var lowest = ah.reduce(function (a, b) { return (b.disc != null && (a.disc == null || b.disc < a.disc)) ? b : a; }, ah[0]);
+      orig = lowest.orig;
+    }
+    var startH = ah[0], endH = ah[0];
+    ah.forEach(function (x) {
+      if (x.s > startH.s) startH = x;
+      if (x.e < endH.e) endH = x;
+    });
+    var range = p.range;
+    var sp = String(startH.range || '').split(' ~ ');
+    var ep = String(endH.range || '').split(' ~ ');
+    if (sp.length === 2 && ep.length === 2) range = sp[0] + ' ~ ' + ep[1];
+    var low = ah.some(function (x) { return isLowHist(p, x); });
+    return { orig: orig, disc: p.disc, range: range, low: low };
+  }
+  /* 카드·시트에 보여 줄 값: 진행 중 탭은 진행 중 이력 기준, 전체 검색 탭은 기존 그대로 */
+  function viewOf(p) {
+    if (state.tab === 'active') return activeView(p, Date.now());
+    return { orig: p.orig, disc: p.disc, range: p.range, low: !!p.low };
+  }
+
   /* ---------- list ---------- */
 
   function computeList() {
+    var now = Date.now();
     var list = PRODUCTS.filter(function (p) { return state.tab === 'all' || p.active; });
     if (state.brand !== '전체') {
       list = list.filter(function (p) {
@@ -1159,7 +1215,9 @@ h1, h2, h3, p, ul { margin: 0; }
         return p.cat === state.cat;
       });
     }
-    if (state.lowOnly) list = list.filter(function (p) { return p.low; });
+    if (state.lowOnly) {
+      list = list.filter(function (p) { return state.tab === 'active' ? activeLow(p, now) : p.low; });
+    }
     if (state.favOnly) list = list.filter(function (p) { return favSet.has(p.id); });
     if (state.nq) {
       var nqCs = hasChoseong(state.nq) ? toChoseong(state.nq) : '';
@@ -1188,23 +1246,25 @@ h1, h2, h3, p, ul { margin: 0; }
   }
 
   function cardHtml(p) {
+    var v = viewOf(p);
     return '<article class="card" role="button" tabindex="0" data-id="' + p.id + '" aria-label="' + esc(p.name) + ' 상세 보기">' +
-      '<div class="card-badges">' + brandBadge(p.brand) + (p.low ? '<span class="tag low">‼️최저가</span>' : '') + favButtonHtml(p) + '</div>' +
+      '<div class="card-badges">' + brandBadge(p.brand) + (v.low ? '<span class="tag low">‼️최저가</span>' : '') + favButtonHtml(p) + '</div>' +
       '<h3 class="card-name">' + esc(p.name) + '</h3>' +
       '<div>' + catChip(p.cat) + '</div>' +
-      '<p class="card-price">' + priceCardHtml(p.orig, p.disc, p.unit) + '</p>' +
-      '<p class="card-range">' + esc(p.range) + '</p>' +
+      '<p class="card-price">' + priceCardHtml(v.orig, v.disc, p.unit) + '</p>' +
+      '<p class="card-range">' + esc(v.range) + '</p>' +
       '</article>';
   }
 
   function rowHtml(p) {
+    var v = viewOf(p);
     return '<article class="row" role="button" tabindex="0" data-id="' + p.id + '" aria-label="' + esc(p.name) + ' 상세 보기">' +
       '<div class="row-brand">' + brandBadge(p.brand) + '</div>' +
       '<h3 class="row-name">' + esc(p.name) + '</h3>' +
       '<div class="row-cat">' + catChip(p.cat) + '</div>' +
-      '<p class="row-price">' + priceCardHtml(p.orig, p.disc, p.unit) + '</p>' +
-      '<p class="row-range">' + esc(p.range) + '</p>' +
-      '<div class="row-low">' + (p.low ? '<span class="tag low">‼️최저가</span>' : '') + favButtonHtml(p) + '</div>' +
+      '<p class="row-price">' + priceCardHtml(v.orig, v.disc, p.unit) + '</p>' +
+      '<p class="row-range">' + esc(v.range) + '</p>' +
+      '<div class="row-low">' + (v.low ? '<span class="tag low">‼️최저가</span>' : '') + favButtonHtml(p) + '</div>' +
       '</article>';
   }
 
@@ -1299,10 +1359,11 @@ h1, h2, h3, p, ul { margin: 0; }
     sheetId = id;
     sheetFav.setAttribute('data-fav', p.id);
     setFavButton(sheetFav, favSet.has(p.id));
-    $('sheetBadges').innerHTML = brandBadge(sheetBrand(p)) + catChip(p.cat) + (p.low ? '<span class="tag low">‼️최저가</span>' : '');
+    var v = viewOf(p);
+    $('sheetBadges').innerHTML = brandBadge(sheetBrand(p)) + catChip(p.cat) + (v.low ? '<span class="tag low">‼️최저가</span>' : '');
     sheetTitle.textContent = p.name;
-    $('sheetPrice').innerHTML = priceSheetHtml(p.orig, p.disc, p.unit);
-    $('sheetRange').textContent = p.range;
+    $('sheetPrice').innerHTML = priceSheetHtml(v.orig, v.disc, p.unit);
+    $('sheetRange').textContent = v.range;
     var facts = [p.active ? '진행 중' : '종료'];
     facts.push('할인 기록 ' + (p.hc != null ? p.hc : p.h.length) + '회');
     var minTxt = fmtNum(p.min, p.unit);
