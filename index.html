@@ -480,13 +480,22 @@ h1, h2, h3, p, ul { margin: 0; }
   transition: transform .18s ease-out, opacity .18s ease-out;
 }
 .sheet.open { opacity: 1; transform: none; }
-.sheet-scroll {
+.sheet-top {
+  flex: none;
+  padding: 14px 18px 14px;
+  background: var(--card);
+  border-bottom: 1px solid var(--soft);
+}
+.sheet-body {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
   padding: 14px 18px calc(24px + env(safe-area-inset-bottom));
+  background: var(--card);
+  scrollbar-width: thin;
+  scrollbar-color: var(--faint) transparent;
 }
 .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
 .sheet-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding-top: 7px; }
@@ -531,7 +540,7 @@ h1, h2, h3, p, ul { margin: 0; }
   transition: transform .12s ease-out;
 }
 .primary-btn:active { transform: scale(.97); }
-.hist-head { display: flex; align-items: center; gap: 8px; margin-top: 22px; }
+.hist-head { display: flex; align-items: center; gap: 8px; margin-top: 0; }
 .hist-head h3 { font-size: 15px; font-weight: 700; }
 .histn { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; background: var(--fill); font-size: 12px; font-weight: 700; color: var(--quiet); }
 .hist { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-direction: column; gap: 8px; }
@@ -568,7 +577,7 @@ h1, h2, h3, p, ul { margin: 0; }
     transform: translateY(-46%) scale(.98);
   }
   .sheet.open { transform: translateY(-50%) scale(1); }
-  .sheet-scroll { padding-bottom: 24px; }
+  .sheet-body { padding-bottom: 24px; }
 }
 
 /* layout switcher */
@@ -742,7 +751,7 @@ h1, h2, h3, p, ul { margin: 0; }
 
 <div class="scrim" id="scrim" hidden></div>
 <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
-  <div class="sheet-scroll">
+  <div class="sheet-top">
     <div class="sheet-head">
       <div class="sheet-badges" id="sheetBadges"></div>
       <div class="sheet-head-actions">
@@ -755,6 +764,8 @@ h1, h2, h3, p, ul { margin: 0; }
     <p class="sheet-range" id="sheetRange"></p>
     <p class="sheet-facts" id="sheetFacts"></p>
     <div id="sheetAction"></div>
+  </div>
+  <div class="sheet-body" id="sheetBody">
     <div class="hist-head"><h3>과거 할인 이력</h3><span class="histn" id="histCount"></span></div>
     <ul class="hist" id="histList"></ul>
   </div>
@@ -1323,7 +1334,7 @@ h1, h2, h3, p, ul { margin: 0; }
     clearTimeout(closeTimer);
     sheetEl.hidden = false;
     scrimEl.hidden = false;
-    sheetEl.querySelector('.sheet-scroll').scrollTop = 0;
+    sheetEl.querySelector('.sheet-body').scrollTop = 0;
     requestAnimationFrame(function () {
       sheetEl.classList.add('open');
       scrimEl.classList.add('open');
