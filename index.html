@@ -1190,9 +1190,11 @@ h1, h2, h3, p, ul { margin: 0; }
     var low = ah.some(function (x) { return isLowHist(p, x); });
     return { orig: orig, disc: p.disc, range: range, low: low };
   }
-  /* 카드·시트에 보여 줄 값: 진행 중 탭은 진행 중 이력 기준, 전체 검색 탭은 기존 그대로 */
+  /* 카드·시트에 보여 줄 값: 탭과 관계없이 진행 중인 작품은 진행 중 이력 기준,
+     종료된 작품은 기존(역대 최저가) 기준 */
   function viewOf(p) {
-    if (state.tab === 'active') return activeView(p, Date.now());
+    var now = Date.now();
+    if (activeHistsOf(p, now).length) return activeView(p, now);
     return { orig: p.orig, disc: p.disc, range: p.range, low: !!p.low };
   }
 
@@ -1216,7 +1218,9 @@ h1, h2, h3, p, ul { margin: 0; }
       });
     }
     if (state.lowOnly) {
-      list = list.filter(function (p) { return state.tab === 'active' ? activeLow(p, now) : p.low; });
+      list = list.filter(function (p) {
+        return activeHistsOf(p, now).length ? activeLow(p, now) : !!p.low;
+      });
     }
     if (state.favOnly) list = list.filter(function (p) { return favSet.has(p.id); });
     if (state.nq) {
