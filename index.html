@@ -306,24 +306,28 @@ h1, h2, h3, p, ul { margin: 0; }
 .chip[aria-pressed="true"] .dot { background: var(--on-key) !important; }
 .dot { width: 6px; height: 6px; border-radius: 50%; flex: none; display: inline-block; }
 
-.toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; min-width: 0; }
-.togglebar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
+/* 한 줄 툴바: [최저가] [찜한 작품] [아이콘|아이콘] [마감임박순] — 윗줄 브랜드·카테고리 칩과 같은 높이·글자 크기·모서리 */
+.toolbar { display: flex; align-items: center; flex-wrap: nowrap; gap: 6px; min-width: 0; }
+.toolbar .chip { height: 32px; min-height: 32px; padding: 0 10px; }
+.toolbar .sortbox { margin-left: auto; }
 .sortbox { position: relative; display: inline-flex; align-items: center; flex: none; }
 .sortbox select {
   -webkit-appearance: none;
   appearance: none;
-  min-height: 44px;
+  height: 32px;
+  min-height: 32px;
   border: 0;
   border-radius: 999px;
   background: var(--card);
-  padding: 0 36px 0 14px;
-  font-size: 14px;
+  padding: 0 26px 0 10px;
+  font-size: 12.5px;
   font-weight: 600;
+  line-height: 1;
   color: var(--text);
   outline: 0;
 }
 .sortbox select:focus-visible { box-shadow: 0 0 0 2px var(--key); }
-.sortbox .chev { position: absolute; right: 10px; width: 18px; height: 18px; color: var(--quiet); pointer-events: none; }
+.sortbox .chev { position: absolute; right: 8px; width: 14px; height: 14px; color: var(--quiet); pointer-events: none; }
 .counttext { margin-left: auto; font-size: 12.5px; color: var(--quiet); white-space: nowrap; }
 
 /* grid + cards */
@@ -507,6 +511,8 @@ h1, h2, h3, p, ul { margin: 0; }
 .grouphead { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 14px 2px 0; }
 .grouphead:first-child { padding-top: 4px; }
 .gcount { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; background: var(--card); font-size: 12px; font-weight: 700; color: var(--quiet); }
+/* 섹션 헤더가 없는 보기(브랜드 필터·전체 검색): 작품 수만 놓는 같은 높이의 머리줄 */
+.listhead { grid-column: 1 / -1; display: flex; align-items: center; justify-content: flex-end; min-height: 22px; padding: 4px 2px 0; }
 
 .empty { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 56px 16px; text-align: center; color: var(--quiet); font-size: 13px; }
 .empty strong { font-size: 15px; color: var(--text); }
@@ -670,21 +676,25 @@ h1, h2, h3, p, ul { margin: 0; }
   .sheet-body { padding-bottom: 24px; }
 }
 
-/* layout switcher */
+/* layout switcher: 카드/리스트 아이콘 세그먼트 — 윗줄 칩과 같은 32px 높이 */
 .seg {
   display: inline-flex;
+  align-items: center;
   gap: 2px;
+  height: 32px;
   background: var(--card);
   border-radius: 999px;
-  padding: 3px;
+  padding: 2px;
   flex: none;
+  box-sizing: border-box;
 }
 .segbtn {
-  min-height: 44px;
-  min-width: 44px;
-  padding: 0 12px;
+  height: 28px;
+  min-height: 28px;
+  min-width: 30px;
+  padding: 0 6px;
   border-radius: 999px;
-  font-size: 13.5px;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--quiet);
   display: inline-flex;
@@ -696,10 +706,23 @@ h1, h2, h3, p, ul { margin: 0; }
 .segbtn:active { transform: scale(.97); }
 .segbtn[aria-pressed="true"] { background: var(--key); color: var(--on-key); font-weight: 700; }
 .segbtn:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
-.seg .lbl-d { display: none; }
-@media (min-width: 720px) {
-  .seg .lbl-m { display: none; }
-  .seg .lbl-d { display: inline; }
+.seg-ico { width: 16px; height: 16px; }
+/* 좁은 모바일(360~379px): 툴바 한 줄을 유지하려고 좌우 패딩만 한 단계 더 조인다 */
+@media (max-width: 379.98px) {
+  .toolbar { gap: 4px; }
+  .toolbar .chip { padding: 0 7px; }
+  .segbtn { min-width: 28px; padding: 0 4px; }
+  .sortbox select { padding: 0 23px 0 8px; }
+  .sortbox .chev { right: 6px; }
+}
+/* 아주 좁은 기기(≤339px, 예: 320px) */
+@media (max-width: 339.98px) {
+  .toolbar { gap: 3px; }
+  .toolbar .chip { padding: 0 6px; font-size: 11.5px; }
+  .segbtn { min-width: 26px; }
+  .seg-ico { width: 15px; height: 15px; }
+  .sortbox select { padding: 0 20px 0 7px; font-size: 11.5px; }
+  .sortbox .chev { right: 4px; width: 13px; height: 13px; }
 }
 
 /* card layout modes: grid (default, 카드형) / list (리스트) */
@@ -804,6 +827,8 @@ html.noscroll .totop,
   <symbol id="glyph-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.2 16.2 21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="glyph-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="glyph-chevron-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="glyph-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="4" width="7" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4" y="13" width="7" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="13" width="7" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="glyph-list" viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="glyph-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="glyph-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="glyph-heart" viewBox="0 0 24 24"><path d="M12 20.6C6.8 16.9 3.4 13.7 3.4 9.6 3.4 6.9 5.5 4.9 8 4.9c1.6 0 3.1.8 4 2.1.9-1.3 2.4-2.1 4-2.1 2.5 0 4.6 2 4.6 4.7 0 4.1-3.4 7.3-8.6 11Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
@@ -851,9 +876,11 @@ html.noscroll .totop,
     <div class="chiprow" id="brandChips" role="group" aria-label="브랜드 필터"></div>
     <div class="chiprow" id="catChips" role="group" aria-label="카테고리 필터"></div>
     <div class="toolbar">
+      <button type="button" id="lowOnly" class="chip" aria-pressed="false">최저가</button>
+      <button type="button" id="favOnly" class="chip" aria-pressed="false" aria-label="찜한 작품만 보기"><span>찜한 작품</span></button>
       <div class="seg" id="layoutSeg" role="group" aria-label="카드 배치 선택">
-        <button type="button" class="segbtn" data-layout="grid" aria-pressed="true">카드형</button>
-        <button type="button" class="segbtn" data-layout="list" aria-pressed="false">리스트</button>
+        <button type="button" class="segbtn" data-layout="grid" aria-pressed="true" aria-label="카드형" title="카드형"><svg class="glyph seg-ico" aria-hidden="true"><use href="#glyph-grid"></use></svg></button>
+        <button type="button" class="segbtn" data-layout="list" aria-pressed="false" aria-label="리스트형" title="리스트형"><svg class="glyph seg-ico" aria-hidden="true"><use href="#glyph-list"></use></svg></button>
       </div>
       <label class="sortbox">
         <span class="sr-only">정렬</span>
@@ -861,12 +888,8 @@ html.noscroll .totop,
         <svg class="glyph chev" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
       </label>
     </div>
-    <div class="togglebar">
-      <button type="button" id="lowOnly" class="chip" aria-pressed="false">최저가만</button>
-      <button type="button" id="favOnly" class="chip" aria-pressed="false" aria-label="찜한 작품만 보기"><span>찜한 작품만</span></button>
-      <span class="counttext" id="countText" aria-live="polite"></span>
-    </div>
   </div>
+  <span class="counttext" id="countText" aria-live="polite"></span>
 
   <main id="list" class="grid" aria-label="작품 목록"></main>
 
@@ -1116,7 +1139,7 @@ html.noscroll .totop,
 
   function updateFavChip() {
     var n = poolFavCount();
-    favOnlyBtn.innerHTML = '<span>찜한 작품만</span>' + (n > 0 ? '<span class="cnt">' + fmtCnt(n) + '</span>' : '');
+    favOnlyBtn.innerHTML = '<span>찜한 작품</span>' + (n > 0 ? '<span class="cnt">' + fmtCnt(n) + '</span>' : '');
     favOnlyBtn.setAttribute('aria-pressed', state.favOnly ? 'true' : 'false');
     updateFavBanner();
   }
@@ -1170,9 +1193,9 @@ html.noscroll .totop,
   }
 
   var SORTS = {
-    end: { label: '마감 임박순', cmp: function (a, b) { return (a.e - b.e) || nameCmp(a, b); } },
-    recent: { label: '최근 할인순', cmp: function (a, b) { return (b.s - a.s) || nameCmp(a, b); } },
-    name: { label: '작품명순', cmp: function (a, b) { return nameCmp(a, b); } }
+    end: { label: '마감임박순', cmp: function (a, b) { return (a.e - b.e) || nameCmp(a, b); } },
+    recent: { label: '최근할인순', cmp: function (a, b) { return (b.s - a.s) || nameCmp(a, b); } },
+    name: { label: '가나다순', cmp: function (a, b) { return nameCmp(a, b); } }
   };
   var SORT_KEYS = { active: ['end', 'recent', 'name'], all: ['recent', 'name'] };
   function nameCmp(a, b) { return a.name.localeCompare(b.name, 'ko-KR'); }
@@ -1511,8 +1534,27 @@ html.noscroll .totop,
     }
     listEl.insertAdjacentHTML('beforeend', html);
     state.shown = end;
+    mountCount();
     updateMore();
     updateCount();
+  }
+
+  /* 작품 수 표시는 목록의 첫 섹션 헤더(예: '레진 76') 오른쪽 끝에 나란히 둔다.
+     섹션 헤더가 없는 보기(브랜드 필터·전체 검색)에서는 같은 높이의 머리줄 오른쪽에 둔다. */
+  function mountCount() {
+    if (!state.flat.length) return;
+    var host = listEl.querySelector('.grouphead');
+    if (host) {
+      if (countText.parentNode !== host) host.appendChild(countText);
+      return;
+    }
+    var head = listEl.querySelector('.listhead');
+    if (!head) {
+      head = document.createElement('div');
+      head.className = 'listhead';
+      listEl.insertBefore(head, listEl.firstChild);
+    }
+    if (countText.parentNode !== head) head.appendChild(countText);
   }
 
   function updateMore() {
