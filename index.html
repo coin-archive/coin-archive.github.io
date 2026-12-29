@@ -1308,22 +1308,6 @@ html.noscroll .totop,
   function newHtml(p, now) {
     return startedToday(p, now) ? '<span class="newtx">NEW</span>' : '';
   }
-  /* 평균 할인 주기: 서로 다른 시작일(KST 날짜)이 2개 이상일 때 인접 시작일 간격(일)의 평균을 반올림.
-     같은 날 시작한 두 플랫폼 동시 할인은 한 번으로 합쳐 0일 왜곡을 막는다. 1일 미만이면 null */
-  function avgCycleDays(p) {
-    var hs = p.h || [];
-    var seen = {}, days = [];
-    for (var i = 0; i < hs.length; i++) {
-      if (hs[i].s == null) continue;
-      var d = kstDay(hs[i].s);
-      if (!seen[d]) { seen[d] = 1; days.push(d); }
-    }
-    if (days.length < 2) return null;
-    days.sort(function (a, b) { return a - b; });
-    var avg = (days[days.length - 1] - days[0]) / (days.length - 1);
-    var r = Math.round(avg);
-    return r >= 1 ? r : null;
-  }
   /* 최저가 카테고리 우선순위: 같은 최저가 금액이면 할인+코인백 > 코인백 > 할인 이력만 최저가.
      (2026-12-29 "할인 / 할인+코인백 금액이 같으면 할인+코인백 최저가에 뜨게 변경해줘") */
   var LOW_CAT_RANK = { '할인': 0, '코인백': 1, '할인+코인백': 2 };
@@ -1626,8 +1610,6 @@ html.noscroll .totop,
     sheetTitle.textContent = p.name;
     var facts = [p.active ? '진행 중' : '종료'];
     facts.push('할인 기록 ' + fmtCnt(p.hc != null ? p.hc : p.h.length) + '회');
-    var cycle = avgCycleDays(p);
-    if (cycle != null) facts.push('평균 약 ' + cycle + '일마다');
     var minTxt = fmtNum(p.min, p.unit);
     if (minTxt) facts.push('역대 최저가 ' + minTxt);
     $('sheetFacts').textContent = facts.join(' · ');
