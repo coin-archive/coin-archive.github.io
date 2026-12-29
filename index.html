@@ -49,6 +49,10 @@
   --fav-bg: rgb(217 43 69 / .10);
   --fav-ink: #AE1B34;
   --fav-line: rgb(217 43 69 / .22);
+  --due-today-bg: #FFE2DA;
+  --due-today-fg: #BF3519;
+  --due-tom-bg: #FCEDCF;
+  --due-tom-fg: #8F5B06;
   --scrim: rgb(0 0 0 / .40);
   --shadow: 0 8px 28px rgb(0 0 0 / .14);
 }
@@ -83,6 +87,10 @@
     --fav-bg: rgb(255 138 150 / .16);
     --fav-ink: #FFB8C0;
     --fav-line: rgb(255 138 150 / .30);
+    --due-today-bg: rgb(255 106 80 / .22);
+    --due-today-fg: #FFA795;
+    --due-tom-bg: rgb(245 176 65 / .18);
+    --due-tom-fg: #FFD08A;
     --scrim: rgb(0 0 0 / .58);
     --shadow: 0 8px 28px rgb(0 0 0 / .5);
   }
@@ -117,6 +125,10 @@
   --fav-bg: rgb(255 138 150 / .16);
   --fav-ink: #FFB8C0;
   --fav-line: rgb(255 138 150 / .30);
+  --due-today-bg: rgb(255 106 80 / .22);
+  --due-today-fg: #FFA795;
+  --due-tom-bg: rgb(245 176 65 / .18);
+  --due-tom-fg: #FFD08A;
   --scrim: rgb(0 0 0 / .58);
   --shadow: 0 8px 28px rgb(0 0 0 / .5);
 }
@@ -414,6 +426,26 @@ h1, h2, h3, p, ul { margin: 0; }
   line-height: 1;
   flex: none;
 }
+/* 마감 임박 배지: 지금 진행 중인 할인만 — 종료일이 KST 오늘이면 '오늘 마감', 내일이면 '내일 마감' */
+.due {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  letter-spacing: -.01em;
+  flex: none;
+}
+.due.today { background: var(--due-today-bg); color: var(--due-today-fg); }
+.due.tomorrow { background: var(--due-tom-bg); color: var(--due-tom-fg); }
+.card-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.row-range .due { margin-right: 4px; }
+.sheet-range .due { margin-right: 5px; }
+.hhead .due { margin-left: 1px; }
 .catchip {
   display: inline-flex;
   align-items: center;
@@ -541,6 +573,27 @@ h1, h2, h3, p, ul { margin: 0; }
 .iconbtn.fav-btn { width: 44px; height: 44px; }
 .iconbtn.fav-btn .glyph { width: 22px; height: 22px; }
 .sheet-title { font-size: 21px; font-weight: 800; letter-spacing: -.02em; line-height: 1.3; text-wrap: balance; overflow-wrap: anywhere; }
+.sheet-title-actions { margin-top: 8px; display: flex; }
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 12px 0 10px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  white-space: nowrap;
+  transition: transform .12s ease-out, background-color .15s ease-out, color .15s ease-out;
+}
+.copy-btn:active { transform: scale(.96); }
+.copy-btn:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+.copy-btn svg { width: 14px; height: 14px; flex: none; }
+.copy-btn.copied { background: var(--good-bg); color: var(--good-fg); }
+.copy-btn.failed { background: var(--due-today-bg); color: var(--due-today-fg); }
 .sheet-price { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; font-size: 24px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
 .sheet-price .pwas { font-size: 15px; font-weight: 600; color: var(--quiet); letter-spacing: 0; }
 .sheet-price .arr { font-size: 16px; color: var(--quiet); font-weight: 600; margin: 0 2px; }
@@ -694,6 +747,7 @@ h1, h2, h3, p, ul { margin: 0; }
   .card-badges .tag.low { height: 20px; padding: 0 3px; font-size: 10px; }
   .card-badges .badge .sep { padding: 0 1px; }
   .card-badges .fav-btn { width: 32px; height: 32px; margin: -6px 0 -6px auto; }
+  .card-meta .due { height: 19px; padding: 0 5px; font-size: 10px; }
 }
 
 /* 맨 위로 버튼: 오른쪽 하단 고정, scrollY 320 이상 & 상세 시트 닫힘일 때만 표시 */
@@ -739,6 +793,8 @@ html.noscroll .totop,
   <symbol id="glyph-heart" viewBox="0 0 24 24"><path d="M12 20.6C6.8 16.9 3.4 13.7 3.4 9.6 3.4 6.9 5.5 4.9 8 4.9c1.6 0 3.1.8 4 2.1.9-1.3 2.4-2.1 4-2.1 2.5 0 4.6 2 4.6 4.7 0 4.1-3.4 7.3-8.6 11Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
   <symbol id="glyph-heart-fill" viewBox="0 0 24 24"><path d="M12 20.6C6.8 16.9 3.4 13.7 3.4 9.6 3.4 6.9 5.5 4.9 8 4.9c1.6 0 3.1.8 4 2.1.9-1.3 2.4-2.1 4-2.1 2.5 0 4.6 2 4.6 4.7 0 4.1-3.4 7.3-8.6 11Z" fill="currentColor" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
   <symbol id="glyph-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="glyph-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="glyph-check" viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19.5 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 <div class="app">
   <header class="hero">
@@ -815,6 +871,9 @@ html.noscroll .totop,
       </div>
     </div>
     <h2 class="sheet-title" id="sheetTitle"></h2>
+    <div class="sheet-title-actions">
+      <button type="button" class="copy-btn" id="copyTitle" aria-label="작품 제목 복사"><svg aria-hidden="true"><use href="#glyph-copy"></use></svg><span id="copyLabel" aria-live="polite">제목 복사</span></button>
+    </div>
     <p class="sheet-price" id="sheetPrice"></p>
     <p class="sheet-range" id="sheetRange"></p>
     <p class="sheet-facts" id="sheetFacts"></p>
@@ -1138,6 +1197,7 @@ html.noscroll .totop,
   var favBanner = $('favBanner'), favBannerN = $('favBannerN');
   var sheetEl = $('sheet'), scrimEl = $('scrim'), sheetClose = $('sheetClose'), sheetFav = $('sheetFav');
   var sheetTitle = $('sheetTitle');
+  var copyTitleBtn = $('copyTitle'), copyLabel = $('copyLabel');
   var toTopBtn = $('toTop');
 
   /* ---------- filter chips ---------- */
@@ -1211,6 +1271,40 @@ html.noscroll .totop,
   }
   function activeHistsOf(p, now) {
     return (p.h || []).filter(function (h) { return histActive(h, now); });
+  }
+
+  /* ---------- 마감 임박 배지: 오늘 마감 / 내일 마감 (KST 날짜 기준, 실시간) ---------- */
+  /* ms를 KST(UTC+9) 자정 기준 일 번호로 바꾼다. 두 일 번호의 차이가 곧 날짜 차이. */
+  var KST_OFFSET = 9 * 3600 * 1000, DAY_MS = 86400000;
+  function kstDay(ms) { return Math.floor((ms + KST_OFFSET) / DAY_MS); }
+  /* 진행 중인 할인 이력들 중 가장 빨리 끝나는 종료 시각(종료 시각이 있는 것만). 없으면 null */
+  function activeEndMs(p, now) {
+    var ah = activeHistsOf(p, now);
+    var end = null;
+    for (var i = 0; i < ah.length; i++) {
+      var e = ah[i].e;
+      if (e == null || e <= now) continue;
+      if (end == null || e < end) end = e;
+    }
+    return end;
+  }
+  /* 종료일이 KST 오늘이면 'today', 내일이면 'tomorrow', 그 밖(또는 종료)이면 null */
+  function dueKind(endMs, now) {
+    if (endMs == null || endMs <= now) return null;
+    var diff = kstDay(endMs) - kstDay(now);
+    if (diff === 0) return 'today';
+    if (diff === 1) return 'tomorrow';
+    return null;
+  }
+  /* 지금 진행 중인 할인이 없으면(종료된 작품) 언제나 null — 종료된 작품에는 붙지 않는다 */
+  function dueKindOf(p, now) {
+    if (!activeHistsOf(p, now).length) return null;
+    return dueKind(activeEndMs(p, now), now);
+  }
+  function dueHtml(kind) {
+    if (kind === 'today') return '<span class="due today">오늘 마감</span>';
+    if (kind === 'tomorrow') return '<span class="due tomorrow">내일 마감</span>';
+    return '';
   }
   /* 최저가 카테고리 우선순위: 같은 최저가 금액이면 할인+코인백 > 코인백 > 할인 이력만 최저가.
      (2026-12-29 "할인 / 할인+코인백 금액이 같으면 할인+코인백 최저가에 뜨게 변경해줘") */
@@ -1340,31 +1434,35 @@ html.noscroll .totop,
   }
 
   function cardHtml(p) {
+    var now = Date.now();
     var v = viewOf(p);
     return '<article class="card" role="button" tabindex="0" data-id="' + p.id + '" aria-label="' + esc(p.name) + ' 상세 보기">' +
       '<div class="card-badges">' + brandBadge(p.brand) + (v.low ? '<span class="tag low">‼️최저가</span>' : '') + favButtonHtml(p) + '</div>' +
       '<h3 class="card-name">' + esc(p.name) + '</h3>' +
-      '<div>' + catChip(p.cat) + '</div>' +
+      '<div class="card-meta">' + catChip(p.cat) + dueHtml(dueKindOf(p, now)) + '</div>' +
       '<p class="card-price">' + priceCardHtml(v.orig, v.disc, p.unit) + '</p>' +
       '<p class="card-range">' + esc(v.range) + '</p>' +
       '</article>';
   }
 
   function rowHtml(p) {
+    var now = Date.now();
     var v = viewOf(p);
     return '<article class="row" role="button" tabindex="0" data-id="' + p.id + '" aria-label="' + esc(p.name) + ' 상세 보기">' +
       '<div class="row-brand">' + brandBadge(p.brand) + '</div>' +
       '<h3 class="row-name">' + esc(p.name) + '</h3>' +
       '<div class="row-cat">' + catChip(p.cat) + '</div>' +
       '<p class="row-price">' + priceCardHtml(v.orig, v.disc, p.unit) + '</p>' +
-      '<p class="row-range">' + esc(v.range) + '</p>' +
+      '<p class="row-range">' + dueHtml(dueKindOf(p, now)) + esc(v.range) + '</p>' +
       '<div class="row-low">' + (v.low ? '<span class="tag low">‼️최저가</span>' : '') + favButtonHtml(p) + '</div>' +
       '</article>';
   }
 
   function historyHtml(h, showLow) {
+    var now = Date.now();
+    var due = h.a ? dueHtml(dueKind(h.e, now)) : '';
     var head = '<div class="hhead">' + brandBadge(h.site) + catChip(h.cat, true) +
-      (h.a ? '<span class="state on"><i class="dot"></i>진행 중</span>' : '<span class="state off">종료</span>') + '</div>';
+      (h.a ? '<span class="state on"><i class="dot"></i>진행 중</span>' + due : '<span class="state off">종료</span>') + '</div>';
     var low = showLow ? '<div class="hlow"><span class="tag low">‼️최저가</span></div>' : '';
     var memo = h.memo ? '<p class="hmemo">' + esc(h.memo) + '</p>' : '';
     var url = safeUrl(h.url);
@@ -1507,10 +1605,12 @@ html.noscroll .totop,
     sheetFav.setAttribute('data-fav', p.id);
     setFavButton(sheetFav, favSet.has(p.id));
     var v = viewOf(p);
+    var now = Date.now();
+    resetCopyBtn();
     $('sheetBadges').innerHTML = brandBadge(sheetBrand(p)) + catChip(p.cat) + (v.low ? '<span class="tag low">‼️최저가</span>' : '');
     sheetTitle.textContent = p.name;
     $('sheetPrice').innerHTML = priceSheetHtml(v.orig, v.disc, p.unit);
-    $('sheetRange').textContent = v.range;
+    $('sheetRange').innerHTML = dueHtml(dueKindOf(p, now)) + esc(v.range);
     var facts = [p.active ? '진행 중' : '종료'];
     facts.push('할인 기록 ' + fmtCnt(p.hc != null ? p.hc : p.h.length) + '회');
     var minTxt = fmtNum(p.min, p.unit);
@@ -1565,6 +1665,74 @@ html.noscroll .totop,
       scrimEl.hidden = true;
     }, 190);
     if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus({ preventScroll: true });
+  }
+
+  /* ---------- 상세 시트 제목 복사 ---------- */
+
+  var COPY_IDLE = '제목 복사', COPY_DONE = '복사됨', COPY_FAIL = '복사 실패';
+  var copyTimer = 0;
+
+  /* 구형 브라우저·iOS Safari용 대체 복사: 화면 밖 textarea를 잠시 만들어 선택하고 execCommand('copy') */
+  function legacyCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.setAttribute('aria-hidden', 'true');
+    ta.style.position = 'fixed';
+    ta.style.top = '0';
+    ta.style.left = '0';
+    ta.style.width = '1px';
+    ta.style.height = '1px';
+    ta.style.padding = '0';
+    ta.style.border = '0';
+    ta.style.opacity = '0';
+    ta.style.fontSize = '16px';
+    document.body.appendChild(ta);
+    var ok = false;
+    try {
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      ok = document.execCommand('copy');
+    } catch (err) { ok = false; }
+    if (ta.parentNode) ta.parentNode.removeChild(ta);
+    return ok;
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function' && window.isSecureContext) {
+      try {
+        return navigator.clipboard.writeText(text).then(function () {}, function () {
+          if (legacyCopy(text)) return;
+          throw new Error('copy failed');
+        });
+      } catch (err) { /* 아래 fallback으로 */ }
+    }
+    if (legacyCopy(text)) return Promise.resolve();
+    return Promise.reject(new Error('copy failed'));
+  }
+
+  function setCopyBtn(label, icon, cls, aria) {
+    copyLabel.textContent = label;
+    var use = copyTitleBtn.querySelector('use');
+    if (use) use.setAttribute('href', icon);
+    copyTitleBtn.classList.toggle('copied', cls === 'copied');
+    copyTitleBtn.classList.toggle('failed', cls === 'failed');
+    if (aria) copyTitleBtn.setAttribute('aria-label', aria);
+    else copyTitleBtn.removeAttribute('aria-label');
+  }
+
+  function resetCopyBtn() {
+    clearTimeout(copyTimer);
+    copyTimer = 0;
+    setCopyBtn(COPY_IDLE, '#glyph-copy', '', '작품 제목 복사');
+  }
+
+  function flashCopy(ok) {
+    clearTimeout(copyTimer);
+    if (ok) setCopyBtn(COPY_DONE, '#glyph-check', 'copied', '제목이 복사되었습니다');
+    else setCopyBtn(COPY_FAIL, '#glyph-copy', 'failed', '제목 복사에 실패했습니다');
+    copyTimer = setTimeout(resetCopyBtn, 1800);
   }
 
   /* ---------- 맨 위로 버튼 ---------- */
@@ -1678,6 +1846,21 @@ html.noscroll .totop,
     sheetFav.addEventListener('click', function (e) {
       e.stopPropagation();
       if (sheetId != null) toggleFav(sheetId);
+    });
+
+    copyTitleBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (sheetId == null) return;
+      var p = byId.get(sheetId);
+      if (!p) return;
+      var title = p.name;
+      copyText(title).then(function () {
+        flashCopy(true);
+        copyTitleBtn.focus({ preventScroll: true });
+      }, function () {
+        flashCopy(false);
+        copyTitleBtn.focus({ preventScroll: true });
+      });
     });
 
     var debTimer = 0;
