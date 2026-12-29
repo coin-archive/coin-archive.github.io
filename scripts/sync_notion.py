@@ -343,6 +343,9 @@ def build_products(raw_prod, raw_hist, now):
         url = p.get("제품 페이지 URL")
         if url:
             o["url"] = url
+        alias = _clean_text(p.get("검색어"))
+        if alias:
+            o["alias"] = alias
         products.append(o)
     return products, skipped
 

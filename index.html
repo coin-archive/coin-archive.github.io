@@ -1006,12 +1006,29 @@ html.noscroll .totop,
   }
   function hasChoseong(s) { return /[\u3131-\u314E]/.test(s); }
   var CHOSEONG_OF = new Map();
+  /* 줄임말(제품DB 검색어): 쉼표로 여러 개. 검색에만 쓰고 화면에는 노출하지 않는다. */
+  var ALIAS_OF = new Map();
+  function aliasTokens(p) {
+    if (!p.alias) return null;
+    var tokens = ALIAS_OF.get(p.id);
+    if (tokens === undefined) {
+      tokens = String(p.alias).split(/[,，]/).map(function (t) { return norm(t); }).filter(Boolean);
+      ALIAS_OF.set(p.id, tokens);
+    }
+    return tokens.length ? tokens : null;
+  }
   function nameMatches(p, nq, nqChoseong) {
     if (norm(p.name).indexOf(nq) >= 0) return true;
-    if (!nqChoseong) return false;
     var key = CHOSEONG_OF.get(p.id);
     if (key == null) { key = toChoseong(norm(p.name)); CHOSEONG_OF.set(p.id, key); }
-    return key.indexOf(nqChoseong) >= 0;
+    if (nqChoseong && key.indexOf(nqChoseong) >= 0) return true;
+    var tokens = aliasTokens(p);
+    if (!tokens) return false;
+    for (var i = 0; i < tokens.length; i++) {
+      if (tokens[i].indexOf(nq) >= 0) return true;
+      if (nqChoseong && toChoseong(tokens[i]).indexOf(nqChoseong) >= 0) return true;
+    }
+    return false;
   }
   function fmtNum(v, unit) {
     if (v == null) return null;
