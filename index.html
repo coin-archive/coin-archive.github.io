@@ -695,6 +695,38 @@ h1, h2, h3, p, ul { margin: 0; }
   .card-badges .badge .sep { padding: 0 1px; }
   .card-badges .fav-btn { width: 32px; height: 32px; margin: -6px 0 -6px auto; }
 }
+
+/* 맨 위로 버튼: 오른쪽 하단 고정, scrollY 320 이상 & 상세 시트 닫힘일 때만 표시 */
+.totop {
+  position: fixed;
+  right: 16px;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  z-index: 30;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--soft);
+  box-shadow: var(--shadow);
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity .2s ease-out, transform .2s ease-out, visibility 0s linear .2s;
+}
+.totop.show { opacity: 1; transform: none; pointer-events: auto; visibility: visible; transition: opacity .2s ease-out, transform .2s ease-out, visibility 0s; }
+.totop.show:active { transform: scale(.94); }
+.totop:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+.totop svg { width: 20px; height: 20px; }
+html.noscroll .totop,
+.sheet.open ~ .totop {
+  opacity: 0; transform: translateY(8px); pointer-events: none; visibility: hidden;
+  transition: opacity .15s ease-out, transform .15s ease-out, visibility 0s linear .15s;
+}
 </style>
 </head>
 <body>
@@ -706,6 +738,7 @@ h1, h2, h3, p, ul { margin: 0; }
   <symbol id="glyph-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="glyph-heart" viewBox="0 0 24 24"><path d="M12 20.6C6.8 16.9 3.4 13.7 3.4 9.6 3.4 6.9 5.5 4.9 8 4.9c1.6 0 3.1.8 4 2.1.9-1.3 2.4-2.1 4-2.1 2.5 0 4.6 2 4.6 4.7 0 4.1-3.4 7.3-8.6 11Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
   <symbol id="glyph-heart-fill" viewBox="0 0 24 24"><path d="M12 20.6C6.8 16.9 3.4 13.7 3.4 9.6 3.4 6.9 5.5 4.9 8 4.9c1.6 0 3.1.8 4 2.1.9-1.3 2.4-2.1 4-2.1 2.5 0 4.6 2 4.6 4.7 0 4.1-3.4 7.3-8.6 11Z" fill="currentColor" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+  <symbol id="glyph-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 <div class="app">
   <header class="hero">
@@ -792,6 +825,8 @@ h1, h2, h3, p, ul { margin: 0; }
     <ul class="hist" id="histList"></ul>
   </div>
 </section>
+
+<button type="button" class="totop" id="toTop" aria-label="맨 위로 이동"><svg aria-hidden="true"><use href="#glyph-arrow-up"></use></svg></button>
 
 <script src="data.js"></script>
 <script>
@@ -1103,6 +1138,7 @@ h1, h2, h3, p, ul { margin: 0; }
   var favBanner = $('favBanner'), favBannerN = $('favBannerN');
   var sheetEl = $('sheet'), scrimEl = $('scrim'), sheetClose = $('sheetClose'), sheetFav = $('sheetFav');
   var sheetTitle = $('sheetTitle');
+  var toTopBtn = $('toTop');
 
   /* ---------- filter chips ---------- */
 
@@ -1513,6 +1549,7 @@ h1, h2, h3, p, ul { margin: 0; }
     });
     lockScroll();
     sheetOpen = true;
+    syncToTop();
     sheetClose.focus({ preventScroll: true });
   }
 
@@ -1522,12 +1559,33 @@ h1, h2, h3, p, ul { margin: 0; }
     sheetEl.classList.remove('open');
     scrimEl.classList.remove('open');
     unlockScroll();
+    syncToTop();
     closeTimer = setTimeout(function () {
       sheetEl.hidden = true;
       scrimEl.hidden = true;
     }, 190);
     if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus({ preventScroll: true });
   }
+
+  /* ---------- 맨 위로 버튼 ---------- */
+
+  var toTopShown = false, toTopRaf = 0;
+
+  function syncToTop() {
+    toTopRaf = 0;
+    var show = window.scrollY >= 320 && !sheetOpen && !document.documentElement.classList.contains('noscroll');
+    if (show === toTopShown) return;
+    toTopShown = show;
+    toTopBtn.classList.toggle('show', show);
+  }
+
+  toTopBtn.addEventListener('click', function () {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  window.addEventListener('scroll', function () {
+    if (toTopRaf) return;
+    toTopRaf = requestAnimationFrame(syncToTop);
+  }, { passive: true });
 
   /* ---------- events ---------- */
 
@@ -1774,6 +1832,7 @@ h1, h2, h3, p, ul { margin: 0; }
     var savedLayout = null;
     try { savedLayout = localStorage.getItem(LAYOUT_KEY); } catch (err) {}
     setLayout(LAYOUTS.indexOf(savedLayout) >= 0 ? savedLayout : 'grid', false, 0, false);
+    syncToTop();
   }
 
   init();
