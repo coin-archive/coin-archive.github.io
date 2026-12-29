@@ -53,6 +53,7 @@
   --due-today-fg: #BF3519;
   --due-tom-bg: #FCEDCF;
   --due-tom-fg: #8F5B06;
+  --new-fg: #E5484D;
   --scrim: rgb(0 0 0 / .40);
   --shadow: 0 8px 28px rgb(0 0 0 / .14);
 }
@@ -91,6 +92,7 @@
     --due-today-fg: #FFA795;
     --due-tom-bg: rgb(245 176 65 / .18);
     --due-tom-fg: #FFD08A;
+    --new-fg: #FF7B72;
     --scrim: rgb(0 0 0 / .58);
     --shadow: 0 8px 28px rgb(0 0 0 / .5);
   }
@@ -129,6 +131,7 @@
   --due-today-fg: #FFA795;
   --due-tom-bg: rgb(245 176 65 / .18);
   --due-tom-fg: #FFD08A;
+  --new-fg: #FF7B72;
   --scrim: rgb(0 0 0 / .58);
   --shadow: 0 8px 28px rgb(0 0 0 / .5);
 }
@@ -442,7 +445,24 @@ h1, h2, h3, p, ul { margin: 0; }
 }
 .due.today { background: var(--due-today-bg); color: var(--due-today-fg); }
 .due.tomorrow { background: var(--due-tom-bg); color: var(--due-tom-fg); }
+/* 오늘 시작 문구: 배경·테두리 없이 글자만 (진행 중이면서 시작일이 KST 오늘인 할인) */
+.newtx {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--new-fg);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: .02em;
+  white-space: nowrap;
+  flex: none;
+}
 .card-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.row-cat { align-items: center; gap: 4px; }
 .row-range .due { margin-right: 4px; }
 .hhead .due { margin-left: 1px; }
 .catchip {
@@ -550,8 +570,7 @@ h1, h2, h3, p, ul { margin: 0; }
   scrollbar-width: thin;
   scrollbar-color: var(--faint) transparent;
 }
-.sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
-.sheet-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding-top: 7px; }
+.sheet-head { display: flex; align-items: flex-start; justify-content: flex-end; gap: 8px; margin-bottom: 2px; }
 .iconbtn {
   width: 44px;
   height: 44px;
@@ -747,6 +766,7 @@ h1, h2, h3, p, ul { margin: 0; }
   .card-badges .badge .sep { padding: 0 1px; }
   .card-badges .fav-btn { width: 32px; height: 32px; margin: -6px 0 -6px auto; }
   .card-meta .due { height: 19px; padding: 0 5px; font-size: 10px; }
+  .card-meta .newtx { height: 19px; font-size: 10px; }
 }
 
 /* 맨 위로 버튼: 오른쪽 하단 고정, scrollY 320 이상 & 상세 시트 닫힘일 때만 표시 */
@@ -863,7 +883,6 @@ html.noscroll .totop,
 <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
   <div class="sheet-top">
     <div class="sheet-head">
-      <div class="sheet-badges" id="sheetBadges"></div>
       <div class="sheet-head-actions">
         <button type="button" class="iconbtn fav-btn" id="sheetFav" aria-label="찜하기" aria-pressed="false"><svg class="glyph" aria-hidden="true"><use href="#glyph-heart"></use></svg></button>
         <button type="button" class="iconbtn" id="sheetClose" aria-label="닫기"><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
@@ -985,22 +1004,6 @@ html.noscroll .totop,
 
   function toneOf(name) {
     return BRAND_TONES[name] || { bg: 'var(--fill)', fg: 'var(--text)' };
-  }
-  /* 상세 시트 맨 위 배지용 브랜드: 진행 중이면 진행 중 이력의 플랫폼(레진 → 봄툰 → 리디 → 미블,
-     2개 이상이면 '레진 · 봄툰'), 종료됐으면 가장 최근 할인 이력(h[0])의 플랫폼. 이력이 없으면 p.brand. */
-  function sheetBrand(p) {
-    var hs = p.h || [];
-    if (!hs.length) return p.brand;
-    var names = [], seen = {};
-    hs.forEach(function (h) {
-      if (h.a && h.site && !seen[h.site]) { seen[h.site] = 1; names.push(h.site); }
-    });
-    if (names.length) {
-      names.sort(function (a, b) { return cmpKey(brandKey(a), brandKey(b)); });
-      return names.join(' · ');
-    }
-    if (!p.active && hs[0] && hs[0].site) return hs[0].site;
-    return p.brand;
   }
   function brandBadge(brand) {
     var ps = parts(brand);
@@ -1305,6 +1308,35 @@ html.noscroll .totop,
     if (kind === 'tomorrow') return '<span class="due tomorrow">내일 마감</span>';
     return '';
   }
+  /* 오늘 시작: 지금 진행 중인 할인 중 시작일이 KST 오늘인 것이 있을 때만 문구를 붙인다.
+     진행 중인 할인이 없으면(종료된 작품) 언제나 false */
+  function startedToday(p, now) {
+    var ah = activeHistsOf(p, now);
+    var today = kstDay(now);
+    for (var i = 0; i < ah.length; i++) {
+      if (ah[i].s != null && kstDay(ah[i].s) === today) return true;
+    }
+    return false;
+  }
+  function newHtml(p, now) {
+    return startedToday(p, now) ? '<span class="newtx">NEW</span>' : '';
+  }
+  /* 평균 할인 주기: 서로 다른 시작일(KST 날짜)이 2개 이상일 때 인접 시작일 간격(일)의 평균을 반올림.
+     같은 날 시작한 두 플랫폼 동시 할인은 한 번으로 합쳐 0일 왜곡을 막는다. 1일 미만이면 null */
+  function avgCycleDays(p) {
+    var hs = p.h || [];
+    var seen = {}, days = [];
+    for (var i = 0; i < hs.length; i++) {
+      if (hs[i].s == null) continue;
+      var d = kstDay(hs[i].s);
+      if (!seen[d]) { seen[d] = 1; days.push(d); }
+    }
+    if (days.length < 2) return null;
+    days.sort(function (a, b) { return a - b; });
+    var avg = (days[days.length - 1] - days[0]) / (days.length - 1);
+    var r = Math.round(avg);
+    return r >= 1 ? r : null;
+  }
   /* 최저가 카테고리 우선순위: 같은 최저가 금액이면 할인+코인백 > 코인백 > 할인 이력만 최저가.
      (2026-12-29 "할인 / 할인+코인백 금액이 같으면 할인+코인백 최저가에 뜨게 변경해줘") */
   var LOW_CAT_RANK = { '할인': 0, '코인백': 1, '할인+코인백': 2 };
@@ -1438,7 +1470,7 @@ html.noscroll .totop,
     return '<article class="card" role="button" tabindex="0" data-id="' + p.id + '" aria-label="' + esc(p.name) + ' 상세 보기">' +
       '<div class="card-badges">' + brandBadge(p.brand) + (v.low ? '<span class="tag low">‼️최저가</span>' : '') + favButtonHtml(p) + '</div>' +
       '<h3 class="card-name">' + esc(p.name) + '</h3>' +
-      '<div class="card-meta">' + catChip(p.cat) + dueHtml(dueKindOf(p, now)) + '</div>' +
+      '<div class="card-meta">' + catChip(p.cat) + newHtml(p, now) + dueHtml(dueKindOf(p, now)) + '</div>' +
       '<p class="card-price">' + priceCardHtml(v.orig, v.disc, p.unit) + '</p>' +
       '<p class="card-range">' + esc(v.range) + '</p>' +
       '</article>';
@@ -1450,7 +1482,7 @@ html.noscroll .totop,
     return '<article class="row" role="button" tabindex="0" data-id="' + p.id + '" aria-label="' + esc(p.name) + ' 상세 보기">' +
       '<div class="row-brand">' + brandBadge(p.brand) + '</div>' +
       '<h3 class="row-name">' + esc(p.name) + '</h3>' +
-      '<div class="row-cat">' + catChip(p.cat) + '</div>' +
+      '<div class="row-cat">' + catChip(p.cat) + newHtml(p, now) + '</div>' +
       '<p class="row-price">' + priceCardHtml(v.orig, v.disc, p.unit) + '</p>' +
       '<p class="row-range">' + dueHtml(dueKindOf(p, now)) + esc(v.range) + '</p>' +
       '<div class="row-low">' + (v.low ? '<span class="tag low">‼️최저가</span>' : '') + favButtonHtml(p) + '</div>' +
@@ -1606,12 +1638,13 @@ html.noscroll .totop,
     var v = viewOf(p);
     var now = Date.now();
     resetCopyBtn();
-    $('sheetBadges').innerHTML = brandBadge(sheetBrand(p)) + catChip(p.cat) + (v.low ? '<span class="tag low">‼️최저가</span>' : '');
     sheetTitle.textContent = p.name;
     $('sheetPrice').innerHTML = priceSheetHtml(v.orig, v.disc, p.unit);
     $('sheetRange').innerHTML = esc(v.range);
     var facts = [p.active ? '진행 중' : '종료'];
     facts.push('할인 기록 ' + fmtCnt(p.hc != null ? p.hc : p.h.length) + '회');
+    var cycle = avgCycleDays(p);
+    if (cycle != null) facts.push('평균 약 ' + cycle + '일마다');
     var minTxt = fmtNum(p.min, p.unit);
     if (minTxt) facts.push('역대 최저가 ' + minTxt);
     $('sheetFacts').textContent = facts.join(' · ');
