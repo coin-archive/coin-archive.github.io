@@ -462,6 +462,8 @@ h1, h2, h3, p, ul { margin: 0; }
   flex: none;
 }
 .card-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; min-width: 0; }
+/* NEW 문구는 작품 제목 끝에 인라인으로 붙인다 */
+.card-name .newtx, .row-name .newtx { display: inline; height: auto; margin-left: 4px; vertical-align: baseline; }
 .row-cat { align-items: center; gap: 4px; }
 .row-range .due { margin-right: 4px; }
 .hhead .due { margin-left: 1px; }
@@ -761,7 +763,7 @@ h1, h2, h3, p, ul { margin: 0; }
   .card-badges .badge .sep { padding: 0 1px; }
   .card-badges .fav-btn { width: 32px; height: 32px; margin: -6px 0 -6px auto; }
   .card-meta .due { height: 19px; padding: 0 5px; font-size: 10px; }
-  .card-meta .newtx { height: 19px; font-size: 10px; }
+  .card-name .newtx { font-size: 10px; }
 }
 
 /* 맨 위로 버튼: 오른쪽 하단 고정, scrollY 320 이상 & 상세 시트 닫힘일 때만 표시 */
@@ -1440,8 +1442,8 @@ html.noscroll .totop,
     var v = viewOf(p);
     return '<article class="card" role="button" tabindex="0" data-id="' + p.id + '" aria-label="' + esc(p.name) + ' 상세 보기">' +
       '<div class="card-badges">' + brandBadge(p.brand) + (v.low ? '<span class="tag low">‼️최저가</span>' : '') + favButtonHtml(p) + '</div>' +
-      '<h3 class="card-name">' + esc(p.name) + '</h3>' +
-      '<div class="card-meta">' + catChip(p.cat) + newHtml(p, now) + dueHtml(dueKindOf(p, now)) + '</div>' +
+      '<h3 class="card-name">' + esc(p.name) + newHtml(p, now) + '</h3>' +
+      '<div class="card-meta">' + catChip(p.cat) + dueHtml(dueKindOf(p, now)) + '</div>' +
       '<p class="card-price">' + priceCardHtml(v.orig, v.disc, p.unit) + '</p>' +
       '<p class="card-range">' + esc(v.range) + '</p>' +
       '</article>';
@@ -1452,8 +1454,8 @@ html.noscroll .totop,
     var v = viewOf(p);
     return '<article class="row" role="button" tabindex="0" data-id="' + p.id + '" aria-label="' + esc(p.name) + ' 상세 보기">' +
       '<div class="row-brand">' + brandBadge(p.brand) + '</div>' +
-      '<h3 class="row-name">' + esc(p.name) + '</h3>' +
-      '<div class="row-cat">' + catChip(p.cat) + newHtml(p, now) + '</div>' +
+      '<h3 class="row-name">' + esc(p.name) + newHtml(p, now) + '</h3>' +
+      '<div class="row-cat">' + catChip(p.cat) + '</div>' +
       '<p class="row-price">' + priceCardHtml(v.orig, v.disc, p.unit) + '</p>' +
       '<p class="row-range">' + dueHtml(dueKindOf(p, now)) + esc(v.range) + '</p>' +
       '<div class="row-low">' + (v.low ? '<span class="tag low">‼️최저가</span>' : '') + favButtonHtml(p) + '</div>' +
