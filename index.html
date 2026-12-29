@@ -444,7 +444,6 @@ h1, h2, h3, p, ul { margin: 0; }
 .due.tomorrow { background: var(--due-tom-bg); color: var(--due-tom-fg); }
 .card-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; min-width: 0; }
 .row-range .due { margin-right: 4px; }
-.sheet-range .due { margin-right: 5px; }
 .hhead .due { margin-left: 1px; }
 .catchip {
   display: inline-flex;
@@ -1610,7 +1609,7 @@ html.noscroll .totop,
     $('sheetBadges').innerHTML = brandBadge(sheetBrand(p)) + catChip(p.cat) + (v.low ? '<span class="tag low">‼️최저가</span>' : '');
     sheetTitle.textContent = p.name;
     $('sheetPrice').innerHTML = priceSheetHtml(v.orig, v.disc, p.unit);
-    $('sheetRange').innerHTML = dueHtml(dueKindOf(p, now)) + esc(v.range);
+    $('sheetRange').innerHTML = esc(v.range);
     var facts = [p.active ? '진행 중' : '종료'];
     facts.push('할인 기록 ' + fmtCnt(p.hc != null ? p.hc : p.h.length) + '회');
     var minTxt = fmtNum(p.min, p.unit);
