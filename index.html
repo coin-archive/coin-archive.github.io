@@ -304,6 +304,9 @@ h1, h2, h3, p, ul { margin: 0; }
 .chip .cnt { font-size: 11px; font-weight: 700; color: var(--quiet); }
 .chip[aria-pressed="true"] .cnt { color: var(--on-key); opacity: .82; }
 .chip[aria-pressed="true"] .dot { background: var(--on-key) !important; }
+/* 브랜드 필터 칩: 앞 점 없이 상세 배지와 같은 파스텔 배경·글자색 (선택 시엔 검정 강조 유지) */
+.chiprow .chip[data-brand]:not([aria-pressed="true"]) .cnt { color: inherit; opacity: .72; }
+.chip .sep { color: var(--quiet); font-weight: 600; padding: 0 3px; }
 .dot { width: 6px; height: 6px; border-radius: 50%; flex: none; display: inline-block; }
 
 /* 한 줄 툴바: [최저가] [찜한 작품] [아이콘|아이콘] [마감임박순] — 윗줄 브랜드·카테고리 칩과 같은 높이·글자 크기·모서리 */
@@ -1038,10 +1041,25 @@ html.noscroll .totop,
     });
     return html + '</span>';
   }
-  function brandDot(brand) {
-    var ps = parts(brand);
-    if (ps.length <= 1) return toneOf(ps[0] || brand).fg;
-    return 'linear-gradient(90deg,' + toneOf(ps[0]).fg + ',' + toneOf(ps[ps.length - 1]).fg + ')';
+  /* 브랜드 필터 칩: 점 없이 배지와 같은 파스텔 톤. 선택(aria-pressed=true)이면 기본 검정 강조 스타일 */
+  function brandChipHtml(b, count, pressed) {
+    var cnt = count != null ? '<span class="cnt">' + fmtCnt(count) + '</span>' : '';
+    var ps = parts(b);
+    if (pressed) {
+      return '<button type="button" class="chip" data-brand="' + esc(b) + '" aria-pressed="true"><span>' + esc(b) + '</span>' + cnt + '</button>';
+    }
+    if (ps.length <= 1) {
+      var t = toneOf(ps[0] || b);
+      return '<button type="button" class="chip" data-brand="' + esc(b) + '" aria-pressed="false" style="background:' + t.bg + ';color:' + t.fg + '"><span>' + esc(b) + '</span>' + cnt + '</button>';
+    }
+    var first = toneOf(ps[0]);
+    var last = toneOf(ps[ps.length - 1]);
+    var lbl = '';
+    ps.forEach(function (n, i) {
+      if (i) lbl += '<span class="sep">·</span>';
+      lbl += '<span style="color:' + toneOf(n).fg + '">' + esc(n) + '</span>';
+    });
+    return '<button type="button" class="chip" data-brand="' + esc(b) + '" aria-pressed="false" style="background:linear-gradient(90deg,' + first.bg + ',' + last.bg + ')">' + lbl + cnt + '</button>';
   }
   function catChip(cat, plain) {
     var d = CAT_DOT[cat] || 'var(--quiet)';
@@ -1257,7 +1275,7 @@ html.noscroll .totop,
     }
     var html = chipHtml('data-brand', '전체', '전체', null, pool.length, state.brand === '전체');
     list.forEach(function (b) {
-      html += chipHtml('data-brand', b, b, brandDot(b), byBrand[b] || 0, state.brand === b);
+      html += brandChipHtml(b, byBrand[b] || 0, state.brand === b);
     });
     brandChips.innerHTML = html;
   }
