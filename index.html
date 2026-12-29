@@ -307,6 +307,7 @@ h1, h2, h3, p, ul { margin: 0; }
 /* 브랜드 필터 칩: 앞 점 없이 상세 배지와 같은 파스텔 배경·글자색 (선택 시엔 검정 강조 유지) */
 .chiprow .chip[data-brand]:not([aria-pressed="true"]) .cnt { color: inherit; opacity: .72; }
 .chip .sep { color: var(--quiet); font-weight: 600; padding: 0 3px; }
+.chip[aria-pressed="true"] .sep { color: var(--on-key); }
 .dot { width: 6px; height: 6px; border-radius: 50%; flex: none; display: inline-block; }
 
 /* 한 줄 툴바: [최저가] [찜한 작품] [아이콘|아이콘] [마감임박순] — 윗줄 브랜드·카테고리 칩과 같은 높이·글자 크기·모서리 */
@@ -472,7 +473,6 @@ h1, h2, h3, p, ul { margin: 0; }
 /* NEW 문구는 작품 제목 끝에 인라인으로 붙인다 */
 .card-name .newtx, .row-name .newtx { display: inline; height: auto; margin-left: 4px; vertical-align: baseline; }
 .row-cat { align-items: center; gap: 4px; }
-.row-range .due { margin-right: 4px; }
 .hhead .due { margin-left: 1px; }
 .catchip {
   display: inline-flex;
@@ -760,7 +760,10 @@ h1, h2, h3, p, ul { margin: 0; }
 .row-name { grid-area: name; font-size: 14.5px; font-weight: 700; line-height: 1.34; letter-spacing: -.01em; overflow-wrap: anywhere; min-width: 0; }
 .row-cat { grid-area: cat; display: flex; }
 .row-price { grid-area: price; font-size: 13.5px; line-height: 1.4; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 4px; min-width: 0; }
-.row-range { grid-area: range; font-size: 12px; color: var(--quiet); line-height: 1.35; }
+/* 리스트형 기간 줄: 맨 앞에 마감 배지 고정 슬롯(오늘/내일 마감 칩 실측 폭 62px)을 두어 배지 유무와 관계없이 날짜 시작 x좌표를 일치시킨다 */
+.row-range { grid-area: range; display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--quiet); line-height: 1.35; }
+.row-due-slot { flex: 0 0 62px; display: inline-flex; align-items: center; height: 20px; }
+.row-range-text { min-width: 0; white-space: nowrap; }
 .row-low { grid-area: low; display: flex; align-items: center; justify-content: flex-end; gap: 2px; }
 .row-low .fav-btn { margin: -7px -9px -7px 0; }
 
@@ -1066,7 +1069,16 @@ html.noscroll .totop,
     var cnt = count != null ? '<span class="cnt">' + fmtCnt(count) + '</span>' : '';
     var ps = parts(b);
     if (pressed) {
-      return '<button type="button" class="chip" data-brand="' + esc(b) + '" aria-pressed="true"><span>' + esc(b) + '</span>' + cnt + '</button>';
+      /* 선택 시에도 비선택과 같은 내부 구조(이름 span + .sep)를 유지해 칩 폭이 변하지 않게 한다 */
+      if (ps.length <= 1) {
+        return '<button type="button" class="chip" data-brand="' + esc(b) + '" aria-pressed="true"><span>' + esc(b) + '</span>' + cnt + '</button>';
+      }
+      var lblp = '';
+      ps.forEach(function (n, i) {
+        if (i) lblp += '<span class="sep">·</span>';
+        lblp += '<span>' + esc(n) + '</span>';
+      });
+      return '<button type="button" class="chip" data-brand="' + esc(b) + '" aria-pressed="true">' + lblp + cnt + '</button>';
     }
     if (ps.length <= 1) {
       var t = toneOf(ps[0] || b);
@@ -1358,6 +1370,11 @@ html.noscroll .totop,
     if (kind === 'tomorrow') return '<span class="due tomorrow">내일 마감</span>';
     return '';
   }
+  /* 리스트형 기간 줄의 마감 배지 슬롯: 배지가 없어도 같은 폭의 빈 칸을 남겨 날짜 시작 위치를 고정한다 */
+  function rowDueSlotHtml(kind) {
+    if (kind === 'today' || kind === 'tomorrow') return '<span class="row-due-slot">' + dueHtml(kind) + '</span>';
+    return '<span class="row-due-slot" aria-hidden="true"></span>';
+  }
   /* 오늘 시작: 지금 진행 중인 할인 중 시작일이 KST 오늘인 것이 있을 때만 문구를 붙인다.
      진행 중인 할인이 없으면(종료된 작품) 언제나 false */
   function startedToday(p, now) {
@@ -1518,7 +1535,7 @@ html.noscroll .totop,
       '<h3 class="row-name">' + esc(p.name) + newHtml(p, now) + '</h3>' +
       '<div class="row-cat">' + catChip(p.cat) + '</div>' +
       '<p class="row-price">' + priceCardHtml(v.orig, v.disc, p.unit) + '</p>' +
-      '<p class="row-range">' + dueHtml(dueKindOf(p, now)) + esc(v.range) + '</p>' +
+      '<p class="row-range">' + rowDueSlotHtml(dueKindOf(p, now)) + '<span class="row-range-text">' + esc(v.range) + '</span></p>' +
       '<div class="row-low">' + (v.low ? '<span class="tag low">‼️최저가</span>' : '') + favButtonHtml(p) + '</div>' +
       '</article>';
   }
