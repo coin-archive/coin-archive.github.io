@@ -1461,8 +1461,8 @@ html.noscroll .totop,
   function historyHtml(h, showLow) {
     var now = Date.now();
     var due = h.a ? dueHtml(dueKind(h.e, now)) : '';
-    var head = '<div class="hhead">' + brandBadge(h.site) + catChip(h.cat, true) +
-      (h.a ? '<span class="state on"><i class="dot"></i>진행 중</span>' + due : '<span class="state off">종료</span>') + '</div>';
+    var head = '<div class="hhead">' + brandBadge(h.site) + catChip(h.cat, true) + due +
+      (h.a ? '<span class="state on"><i class="dot"></i>진행 중</span>' : '<span class="state off">종료</span>') + '</div>';
     var low = showLow ? '<div class="hlow"><span class="tag low">‼️최저가</span></div>' : '';
     var memo = h.memo ? '<p class="hmemo">' + esc(h.memo) + '</p>' : '';
     var url = safeUrl(h.url);
