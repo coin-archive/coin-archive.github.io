@@ -738,8 +738,9 @@ h1, h2, h3, p, ul { margin: 0; }
 .row {
   display: grid;
   /* 리스트형 3줄(브랜드/제목 · 카테고리 칩/가격 · 마감 배지/기간)의 본문 시작 x좌표를 모두 같게 맞추는 왼쪽 고정 열 폭.
-     가장 긴 칩(• 할인+코인백 ≈ 93px, • 오늘 마감 ≈ 62px, 레진 · 봄툰 배지 ≈ 77px)이 넘치지 않는 값 */
-  --row-lead: 96px;
+     • 오늘 마감/내일 마감(≈61.5px)·• 코인백(≈61.5px)이 들어가는 쫀쫀한 기본값 62px.
+     긴 • 할인+코인백(≈93px)·레진 · 봄툰 혼합 배지(≈77px)가 붙은 행만 아래 .row-lead-* 로 그 행만 넓힌다 */
+  --row-lead: 62px;
   grid-template-columns: var(--row-lead) minmax(0, 1fr) auto;
   grid-template-areas:
     "brand name low"
@@ -770,6 +771,11 @@ h1, h2, h3, p, ul { margin: 0; }
 .row-range-text { min-width: 0; white-space: nowrap; }
 .row-low { grid-area: low; display: flex; align-items: center; justify-content: flex-end; gap: 2px; }
 .row-low .fav-btn { margin: -7px -9px -7px 0; }
+/* 예외 행: 긴 칩·혼합 배지가 62px 열을 넘치지 않게 그 행의 왼쪽 열만 넓힌다(일반 카드는 모두 62px) */
+@media (max-width: 899.98px) {
+  .row-lead-brand { --row-lead: 84px; }
+  .row-lead-cat { --row-lead: 96px; }
+}
 
 @media (min-width: 720px) {
   .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -1535,7 +1541,10 @@ html.noscroll .totop,
   function rowHtml(p) {
     var now = Date.now();
     var v = viewOf(p);
-    return '<article class="row" role="button" tabindex="0" data-id="' + p.id + '" aria-label="' + esc(p.name) + ' 상세 보기">' +
+    /* 왼쪽 고정 열(62px)에 안 들어가는 긴 내용이 있는 행만 그 행의 열을 넓히는 클래스 */
+    var leadCls = (p.brand && parts(p.brand).length > 1) ? ' row-lead-brand' : '';
+    if (p.cat === '할인+코인백') leadCls += ' row-lead-cat';
+    return '<article class="row' + leadCls + '" role="button" tabindex="0" data-id="' + p.id + '" aria-label="' + esc(p.name) + ' 상세 보기">' +
       '<div class="row-brand">' + brandBadge(p.brand) + '</div>' +
       '<h3 class="row-name">' + esc(p.name) + newHtml(p, now) + '</h3>' +
       '<div class="row-cat">' + catChip(p.cat) + '</div>' +
