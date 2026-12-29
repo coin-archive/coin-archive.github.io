@@ -578,7 +578,7 @@ h1, h2, h3, p, ul { margin: 0; }
   scrollbar-width: thin;
   scrollbar-color: var(--faint) transparent;
 }
-.sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 0; }
 .iconbtn {
   width: 44px;
   height: 44px;
@@ -593,8 +593,8 @@ h1, h2, h3, p, ul { margin: 0; }
 }
 .iconbtn:active { transform: scale(.94); }
 .iconbtn:focus-visible { outline: 2px solid var(--key); }
-.sheet-head-actions { display: flex; align-items: center; flex: none; gap: 2px; }
-.sheet-head-actions .iconbtn { margin: -4px 0 0 0; }
+.sheet-head-actions { display: flex; align-items: center; flex: none; gap: 2px; margin: -6px 0; }
+.sheet-head-actions .iconbtn { margin: 0; }
 .sheet-head-actions #sheetClose { margin-right: -10px; }
 .iconbtn.fav-btn { width: 44px; height: 44px; }
 .iconbtn.fav-btn .glyph { width: 22px; height: 22px; }
@@ -620,7 +620,7 @@ h1, h2, h3, p, ul { margin: 0; }
 .copy-btn svg { width: 14px; height: 14px; flex: none; }
 .copy-btn.copied { background: var(--good-bg); color: var(--good-fg); }
 .copy-btn.failed { background: var(--due-today-bg); color: var(--due-today-fg); }
-.sheet-facts { margin-top: 3px; font-size: 13px; color: var(--quiet); }
+.sheet-facts { margin-top: 8px; font-size: 13px; color: var(--quiet); }
 .primary-btn {
   display: flex;
   align-items: center;
@@ -878,15 +878,15 @@ html.noscroll .totop,
     <div class="toolbar">
       <button type="button" id="lowOnly" class="chip" aria-pressed="false">최저가</button>
       <button type="button" id="favOnly" class="chip" aria-pressed="false" aria-label="찜한 작품만 보기"><span>찜한 작품</span></button>
-      <div class="seg" id="layoutSeg" role="group" aria-label="카드 배치 선택">
-        <button type="button" class="segbtn" data-layout="grid" aria-pressed="true" aria-label="카드형" title="카드형"><svg class="glyph seg-ico" aria-hidden="true"><use href="#glyph-grid"></use></svg></button>
-        <button type="button" class="segbtn" data-layout="list" aria-pressed="false" aria-label="리스트형" title="리스트형"><svg class="glyph seg-ico" aria-hidden="true"><use href="#glyph-list"></use></svg></button>
-      </div>
       <label class="sortbox">
         <span class="sr-only">정렬</span>
         <select id="sort"></select>
         <svg class="glyph chev" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
       </label>
+      <div class="seg" id="layoutSeg" role="group" aria-label="카드 배치 선택">
+        <button type="button" class="segbtn" data-layout="grid" aria-pressed="true" aria-label="카드형" title="카드형"><svg class="glyph seg-ico" aria-hidden="true"><use href="#glyph-grid"></use></svg></button>
+        <button type="button" class="segbtn" data-layout="list" aria-pressed="false" aria-label="리스트형" title="리스트형"><svg class="glyph seg-ico" aria-hidden="true"><use href="#glyph-list"></use></svg></button>
+      </div>
     </div>
   </div>
   <span class="counttext" id="countText" aria-live="polite"></span>
