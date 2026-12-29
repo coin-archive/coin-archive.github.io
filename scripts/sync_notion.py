@@ -50,7 +50,9 @@ _PRIVATE_TOKEN_SHA256 = {
     "e91246f11ce99f19a927291b47b14b79801184628854d4a4a4d1e0302cedf4d4",
 }
 _PRIVATE_TOKEN_LENGTHS = sorted({3, 4, 7, 8})
-_BLOCKED_WORDS = ("notion", "@", "last_edited", "created_by", "created_time")
+_BLOCKED_WORDS = ("notion", "last_edited", "created_by", "created_time")
+# 이메일 주소 모양(예: someone@example.com). 작품명 앞의 '@'(예: @퍼피 러브)는 통과시킨다.
+_EMAIL = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)+")
 
 
 class NotionError(RuntimeError):
@@ -383,8 +385,9 @@ def privacy_scan(text):
         counts["hex32"] = hex_hits
     low = text.lower()
     word_hits = sum(low.count(w) for w in _BLOCKED_WORDS)
-    if word_hits:
-        counts["금지어"] = word_hits
+    email_hits = sum(1 for _ in _EMAIL.finditer(text))
+    if word_hits + email_hits:
+        counts["금지어"] = word_hits + email_hits
     private_hits = 0
     for L in _PRIVATE_TOKEN_LENGTHS:
         n = len(text) - L + 1
