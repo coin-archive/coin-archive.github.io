@@ -1108,7 +1108,7 @@ html.noscroll .totop,
       if (i) lbl += '<span class="sep">·</span>';
       lbl += '<span style="color:' + toneOf(n).fg + '">' + esc(n) + '</span>';
     });
-    return '<button type="button" class="chip" data-brand="' + esc(b) + '" aria-pressed="false" style="background:linear-gradient(90deg,' + first.bg + ',' + last.bg + ')">' + lbl + cnt + '</button>';
+    return '<button type="button" class="chip" data-brand="' + esc(b) + '" aria-pressed="false" style="background:linear-gradient(90deg,' + first.bg + ',' + last.bg + ');color:' + last.fg + '">' + lbl + cnt + '</button>';
   }
   /* 리스트형 왼쪽 62px 열용 카테고리 칩: 할인+코인백은 '할인' / '+코인백' 두 줄 미니 스택(stacked)으로 */
   function catChip(cat, plain, stacked) {
