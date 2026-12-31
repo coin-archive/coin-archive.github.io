@@ -2111,6 +2111,20 @@ html.noscroll .totop,
         }
       });
       p.active = anyActive;
+      /* 진행 중인 이력이 있으면 정렬 키도 지금 진행 중인 이력 기준으로 다시 맞춘다.
+         규칙은 scripts/sync_notion.py의 end_h / start_h와 같다:
+         p.e = 활성 이력 중 가장 빠른 종료 시각(마감임박순 키),
+         p.s = 이력 중 가장 늦은 시작 시각(최근할인순 키).
+         종료된 작품(anyActive=false)은 빌드 시점 p.s·p.e를 그대로 둔다. */
+      if (anyActive) {
+        var minEnd = null, maxStart = null;
+        hs.forEach(function (h) {
+          if (h.a && h.e != null && (minEnd == null || h.e < minEnd)) minEnd = h.e;
+          if (h.s != null && (maxStart == null || h.s > maxStart)) maxStart = h.s;
+        });
+        if (minEnd != null) p.e = minEnd;
+        if (maxStart != null) p.s = maxStart;
+      }
       /* 진행 중인 이력이 있으면 그 이력들의 플랫폼만으로 브랜드 표시를 다시 맞춘다.
          순서·구분자는 노션 `브랜드 표시` 수식과 같게 레진 → 봄툰 → 리디 → 미블, ' · ' 연결.
          종료된 작품(anyActive=false)은 빌드 시점 p.brand를 그대로 둔다. */
