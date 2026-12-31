@@ -2100,13 +2100,35 @@ html.noscroll .totop,
       var hs = p.h || [];
       if (!hs.length) return;
       var anyActive = false;
+      var sites = [];
       hs.forEach(function (h) {
         if (h.s != null) {
           h.a = h.s <= now && (h.e == null || h.e >= now);
         }
-        if (h.a) anyActive = true;
+        if (h.a) {
+          anyActive = true;
+          if (h.site && sites.indexOf(h.site) < 0) sites.push(h.site);
+        }
       });
       p.active = anyActive;
+      /* 진행 중인 이력이 있으면 그 이력들의 플랫폼만으로 브랜드 표시를 다시 맞춘다.
+         순서·구분자는 노션 `브랜드 표시` 수식과 같게 레진 → 봄툰 → 리디 → 미블, ' · ' 연결.
+         종료된 작품(anyActive=false)은 빌드 시점 p.brand를 그대로 둔다. */
+      if (anyActive && sites.length) {
+        sites.sort(function (a, b) {
+          var ka = a in PLATFORM ? PLATFORM[a] : 99;
+          var kb = b in PLATFORM ? PLATFORM[b] : 99;
+          return ka !== kb ? ka - kb : a.localeCompare(b, 'ko');
+        });
+        var nb = sites.join(' · ');
+        if (nb !== p.brand) {
+          p.brand = nb;
+          if (BRANDS.indexOf(nb) < 0) {
+            BRANDS.push(nb);
+            BRANDS.sort(function (a, b) { return cmpKey(brandKey(a), brandKey(b)); });
+          }
+        }
+      }
     });
   }
 
