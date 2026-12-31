@@ -1458,13 +1458,12 @@ html.noscroll .totop,
       var h = ah[0];
       return { orig: h.orig, disc: h.disc == null ? [] : [h.disc], range: h.range, low: isLowHist(p, h) };
     }
-    /* 두 사이트 동시 진행: 정가는 진행 중 이력들의 정가(다르면 가장 싼 이력 기준),
+    /* 두 사이트 동시 진행: 정가는 진행 중 이력들의 정가 중 가장 큰 값(정가가 다르면 더 큰 쪽을 표시, 모두 비면 null),
        할인가는 진행 중 할인가 목록(p.disc), 기간은 가장 늦은 시작 ~ 가장 빠른 종료 */
-    var orig = ah[0].orig;
-    if (!ah.every(function (x) { return x.orig === orig; })) {
-      var lowest = ah.reduce(function (a, b) { return (b.disc != null && (a.disc == null || b.disc < a.disc)) ? b : a; }, ah[0]);
-      orig = lowest.orig;
-    }
+    var orig = null;
+    ah.forEach(function (x) {
+      if (x.orig != null && (orig == null || x.orig > orig)) orig = x.orig;
+    });
     var startH = ah[0], endH = ah[0];
     ah.forEach(function (x) {
       if (x.s > startH.s) startH = x;
